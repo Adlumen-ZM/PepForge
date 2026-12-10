@@ -279,20 +279,31 @@ def run_query_task(
             skill_path = Path(skill_root)
             if mode == "pepforge":
                 system_prompt = _pepforge_system_prompt(source, skill_path)
-                mcp_servers = {
-                    SEARCH_SERVER_NAME: {
-                        "command": sys.executable,
-                        "args": [
-                            str(skill_path / "mcp" / "pepforge_search_mcp.py"),
-                            "--audit-log",
-                            str(audit_log_path),
-                        ],
-                        "approved_tools": [
-                            "validate_search_query",
-                            "check_search_dialect",
-                        ],
-                    }
+                mcp_env = {
+                    key: os.environ[key]
+                    for key in (
+                        "PEPFORGE_SEARCH_PROXY",
+                        "NCBI_EMAIL",
+                        "UNPAYWALL_EMAIL",
+                        "PEPFORGE_USER_AGENT",
+                    )
+                    if os.environ.get(key)
                 }
+                search_server: dict[str, Any] = {
+                    "command": sys.executable,
+                    "args": [
+                        str(skill_path / "mcp" / "pepforge_search_mcp.py"),
+                        "--audit-log",
+                        str(audit_log_path),
+                    ],
+                    "approved_tools": [
+                        "validate_search_query",
+                        "check_search_dialect",
+                    ],
+                }
+                if mcp_env:
+                    search_server["env"] = mcp_env
+                mcp_servers = {SEARCH_SERVER_NAME: search_server}
             else:
                 system_prompt = _base_system_prompt(source)
                 mcp_servers = {}

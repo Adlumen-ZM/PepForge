@@ -224,19 +224,28 @@ class QueryWorkerTests(unittest.TestCase):
                 success=True,
                 structured_output={"query": "TITLE:test", "rationale": "ok"},
             )
-            query_worker.run_query_task(
-                "codex_sdk",
-                "pepforge",
-                "pubmed",
-                "codex-pepforge",
-                "Need",
-                output_dir=root / "run",
-                skill_root=skill_root,
-                backend_factory=lambda name: _FakeBackend(requests, response),
-            )
+            with mock.patch.dict(
+                os.environ,
+                {"PEPFORGE_SEARCH_PROXY": "http://host.docker.internal:7890"},
+                clear=False,
+            ):
+                query_worker.run_query_task(
+                    "codex_sdk",
+                    "pepforge",
+                    "pubmed",
+                    "codex-pepforge",
+                    "Need",
+                    output_dir=root / "run",
+                    skill_root=skill_root,
+                    backend_factory=lambda name: _FakeBackend(requests, response),
+                )
             request = requests[0]
             self.assertEqual(request.sandbox_mode, "workspace_write")
             self.assertIn("pepforge-search", request.mcp_servers)
+            self.assertEqual(
+                request.mcp_servers["pepforge-search"]["env"]["PEPFORGE_SEARCH_PROXY"],
+                "http://host.docker.internal:7890",
+            )
             self.assertEqual(request.add_dirs, [])
             self.assertIsNotNone(request.codex_home)
             self.assertFalse(request.codex_home.exists())
