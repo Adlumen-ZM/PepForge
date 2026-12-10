@@ -1,0 +1,4 @@
+experiment:
+  name: a3_vision_always
+ablation:
+  vision_mode: always

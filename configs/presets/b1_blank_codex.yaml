@@ -1,0 +1,8 @@
+experiment:
+  name: b1_blank_codex
+backend:
+  kind: codex_sdk
+docker:
+  profile: blank
+prompts:
+  skill_enabled: false

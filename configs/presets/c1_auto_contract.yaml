@@ -1,0 +1,4 @@
+experiment:
+  name: c1_auto_contract
+ablation:
+  contract_source: auto

@@ -1,0 +1,78 @@
+preset_id: general_peptide_v1
+version: 1.0.0
+catalog: general_peptide_atomic_v1
+description: Recommended Tier 1 identity and evidence fields plus core Tier 2 comparability fields for general peptide curation.
+
+selected_fields:
+  - paper_id
+  - doi
+  - pmid
+  - title
+  - journal_title
+  - publication_year
+  - entity_name_raw
+  - entity_role
+  - sequence_status
+  - sequence_raw
+  - sequence_normalized
+  - sequence_length
+  - is_sequence_backfilled
+  - sequence_source_type
+  - sequence_source_id
+  - entity_type
+  - modification_category
+  - entity_carrier_type
+  - assay_category
+  - validation_method_raw
+  - validation_method
+  - assay_entity
+  - target_material_class
+  - target_substrate
+  - evidence_level
+  - delivery_mode
+  - metric_type
+  - value_op
+  - metric_value
+  - metric_sd
+  - metric_unit
+  - qualitative_outcome
+  - peptide_concentration
+  - condition_ph
+  - condition_temperature_c
+  - condition_buffer_or_medium
+  - control_type
+  - section_path
+  - subsection_label
+  - figure_ref
+  - table_ref
+  - page_no
+  - quote_snippet
+  - trace_status
+
+conditional_requirements:
+  explicit_sequence:
+    when: sequence_status == explicit
+    require: [sequence_raw, sequence_normalized, sequence_length, is_sequence_backfilled]
+  sequence_backfill:
+    when: is_sequence_backfilled == true
+    require: [sequence_source_type, sequence_source_id]
+    additional_audit: external_source_locator_and_retrieval_date
+  quantitative_result:
+    when: metric_value is numeric
+    require: [metric_type, value_op, metric_unit]
+  qualitative_result:
+    when: metric_value is not numeric
+    require: [metric_type, qualitative_outcome]
+  backfilled_or_partial_sequence:
+    rule: Never relabel a backfilled or partial sequence as directly reported full-length source text.
+
+policies:
+  catalog_missingness: mandatory
+  review_contract: sql_contract.md#v1
+  max_review_rounds: 3
+  excluded_by_default:
+    - design_source
+    - modification_detail
+    - additive_system_type
+    - p_value
+  extension_rule: Add Tier 2 or Tier 3 fields in a versioned study-specific contract without changing their atomic definitions.

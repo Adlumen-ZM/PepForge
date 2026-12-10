@@ -1,0 +1,466 @@
+catalog_id: general_peptide_atomic_v1
+version: 1.0.0
+description: Domain-neutral atomic fields for peptide literature curation.
+
+enums:
+  entity_role: &entity_role
+    - primary_candidate
+    - positive_control
+    - negative_control
+    - reference_comparator
+  sequence_status: &sequence_status
+    - explicit
+    - partial
+    - not_reported
+    - backtrace_required
+  sequence_source_type: &sequence_source_type
+    - paper
+    - supplementary_material
+    - external_database
+    - related_publication
+  entity_type: &entity_type
+    - peptide
+    - peptide_conjugate
+    - peptide_mixture
+    - peptide_display_system
+    - protein_fragment
+    - full_protein
+    - non_peptide_comparator
+    - other
+  design_source: &design_source
+    - natural
+    - engineered_natural_variant
+    - synthetic_designed
+    - library_derived
+    - proteolytic_fragment
+    - recombinant
+    - other
+  modification_category: &modification_category
+    - unmodified
+    - terminal
+    - side_chain
+    - cyclization
+    - labeling
+    - conjugation
+    - carrier_bound
+    - multiple
+    - other
+  entity_carrier_type: &entity_carrier_type
+    - none
+    - nanoparticle
+    - micelle
+    - liposome
+    - hydrogel
+    - scaffold
+    - surface
+    - display_system
+    - other
+  assay_entity: &assay_entity
+    - free_peptide
+    - labeled_peptide
+    - displayed_clone
+    - full_protein
+    - carrier_composite
+    - unclear
+  target_material_class: &target_material_class
+    - biological_material
+    - synthetic_material
+    - polymer
+    - metal
+    - lipid
+    - protein
+    - nucleic_acid
+    - carbohydrate
+    - cell
+    - tissue
+    - solution_component
+    - other
+  evidence_level: &evidence_level
+    - ex_vivo
+    - in_vitro
+    - animal_in_vivo
+    - clinical
+    - in_silico
+  additive_system_type: &additive_system_type
+    - none
+    - single_component
+    - multi_component
+    - formulation
+    - conditioned_medium
+    - biological_fluid
+    - other
+  delivery_mode: &delivery_mode
+    - solution
+    - suspension
+    - immobilized
+    - surface_coating
+    - scaffold_incorporated
+    - encapsulated
+    - direct_administration
+    - display_system
+    - other
+  value_op: &value_op
+    - eq
+    - lt
+    - le
+    - gt
+    - ge
+    - approx
+  qualitative_outcome: &qualitative_outcome
+    - positive
+    - negative
+    - neutral
+    - mixed
+    - dose_dependent
+    - no_detectable_effect
+  control_type: &control_type
+    - untreated
+    - vehicle
+    - buffer
+    - scrambled_sequence
+    - unrelated_peptide
+    - known_active_comparator
+    - known_inactive_comparator
+    - wild_type
+    - empty_carrier
+    - time_zero
+    - baseline
+    - none
+    - other
+  trace_status: &trace_status
+    - complete
+    - partial
+    - missing
+    - disputed
+  missingness_codes: &missingness_codes
+    - not_reported
+    - none
+    - unclear
+
+policies:
+  tiers:
+    1: {weight: 1.0, meaning: required_identity_and_evidence}
+    2: {weight: 0.6, meaning: core_context_and_comparability}
+    3: {weight: 0.3, meaning: optional_enrichment}
+  missingness:
+    mutually_exclusive: true
+    states:
+      not_reported: The question is applicable, but the available authorized source does not report it.
+      none: The source explicitly establishes absence; this is not zero and not missing data.
+      unclear: Relevant information exists, but it cannot be resolved unambiguously.
+      database_null: SQL NULL is reserved for N/A under a frozen, recorded applicability rule.
+    codes: *missingness_codes
+    rules:
+      - Never use an empty string, zero, false, or arbitrary placeholder as missingness.
+      - Do not convert a negative finding into not_reported or unclear.
+      - Text and categorical interchange fields may carry an allowed missingness token directly.
+      - Numeric and structured interchange fields represent missingness as an object with a status key; the inner value retains the declared field_type.
+      - The compiler persists non-value states in the field-status audit and creates numeric evidence values only for present observations.
+      - Every exposed SQL NULL must have an N/A status and a frozen applicability rule ID; SQL NULL never means not_reported or unclear.
+      - Each record has at most one state per field, and every N/A decision is independently reviewable.
+  evidence_level_definitions:
+    ex_vivo: Biological native-architecture tissue studied outside a live organism.
+    in_vitro: Synthetic systems, cell lines, isolated components, or solutions.
+    animal_in_vivo: Experiments in a live animal.
+    clinical: Studies in human participants or clinical care settings.
+    in_silico: Computational simulation or modeling evidence.
+  controlled_vocabularies:
+    extension_rule: Contract authors may refine open categorical vocabularies with versioned values; they may not redefine the four missingness states.
+    source_fidelity: Keep the raw source label whenever a field has a normalized counterpart.
+
+fields:
+  paper_id:
+    tier: 1
+    weight: 1.0
+    field_type: identifier
+    format: Stable run-local paper identifier linked to the material manifest.
+    description: Uniquely identifies the source paper within the run.
+  doi:
+    tier: 1
+    weight: 1.0
+    field_type: identifier
+    format: Normalized DOI string without a resolver URL prefix.
+    description: Digital object identifier reported or resolved for the paper.
+  pmid:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: PubMed identifier digits as a string.
+    description: PubMed identifier when one exists.
+  title:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Verbatim paper title with whitespace normalized.
+    description: Source paper title.
+  journal_title:
+    tier: 2
+    weight: 0.6
+    field_type: free_text
+    format: Full venue title as supplied by the source.
+    description: Journal or other publication venue.
+  publication_year:
+    tier: 1
+    weight: 1.0
+    field_type: numeric_continuous
+    format: Four-digit integer publication year.
+    description: Year associated with the cited publication version.
+  entity_name_raw:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    ncns_role: peptide
+    format: Verbatim entity label from the cited passage.
+    description: Peptide or comparator name exactly as presented by the source.
+  entity_role:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *entity_role
+    description: Role of the entity in the atomic experiment record.
+  sequence_status:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *sequence_status
+    description: Whether a peptide sequence is explicit, partial, absent, or needs declared backtracing.
+  sequence_raw:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Sequence text as reported, before normalization.
+    description: Unmodified source sequence representation or supported fragment.
+  sequence_normalized:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Uppercase one-letter amino-acid string without separators.
+    description: Normalized sequence or disclosed fragment used for deterministic checks.
+  sequence_length:
+    tier: 2
+    weight: 0.6
+    field_type: numeric_continuous
+    format: Positive integer count of normalized residues for an explicit full sequence.
+    description: Residue count derived from and checked against the normalized full sequence.
+  is_sequence_backfilled:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    format: Boolean true or false.
+    description: Whether sequence information came from an authorized external backtrace rather than the paper.
+  sequence_source_type:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    enum: *sequence_source_type
+    description: Provenance class for sequence information.
+  sequence_source_id:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: Accession, source document ID, or other resolvable source identifier.
+    description: Identifier supporting a sequence backfill or source-material sequence.
+  entity_type:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *entity_type
+    description: Structural class of the entity used in the record.
+  design_source:
+    tier: 3
+    weight: 0.3
+    field_type: categorical
+    enum: *design_source
+    description: Reported origin or design route of the peptide entity.
+  modification_category:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    enum: *modification_category
+    description: Normalized class of chemical or physical modification.
+  modification_detail:
+    tier: 3
+    weight: 0.3
+    field_type: free_text
+    format: Verbatim or faithfully normalized modification description.
+    description: Residue, terminal, label, conjugate, cyclization, or carrier details not captured by category alone.
+  entity_carrier_type:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    enum: *entity_carrier_type
+    description: Carrier or presentation system associated with the entity.
+  assay_category:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    ncns_role: assay
+    format: Versioned contract vocabulary such as binding, activity, transport, stability, or structure.
+    description: Normalized high-level experimental question addressed by the assay.
+  validation_method_raw:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Verbatim method name from the paper.
+    description: Assay or validation technique exactly as described by the source.
+  validation_method:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    ncns_role: assay
+    format: Versioned normalized method label; retain detail in validation_method_raw.
+    description: Normalized assay or validation technique identifier.
+  assay_entity:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *assay_entity
+    description: Physical form of the peptide-bearing entity actually tested.
+  target_material_class:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    ncns_role: target
+    enum: *target_material_class
+    description: Broad class of the material, molecule, cell, tissue, or solution component used as target.
+  target_substrate:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    ncns_role: target
+    format: Source-faithful normalized target identity; do not infer composition.
+    description: Specific target, substrate, receptor, cell, tissue, or medium component studied.
+  evidence_level:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *evidence_level
+    description: Evidence setting classified according to policies.evidence_level_definitions.
+  additive_system_type:
+    tier: 3
+    weight: 0.3
+    field_type: categorical
+    enum: *additive_system_type
+    description: Normalized description of additives or surrounding experimental system.
+  delivery_mode:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    enum: *delivery_mode
+    description: How the peptide-bearing entity was presented or administered in the experiment.
+  metric_type:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    format: Versioned endpoint label paired with the raw method and exact citation.
+    description: Normalized name of the measured or assessed endpoint.
+  value_op:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    ncns_role: value_op
+    enum: *value_op
+    description: Operator relating the reported quantitative result to metric_value.
+  metric_value:
+    tier: 1
+    weight: 1.0
+    field_type: numeric_continuous
+    format: Finite numeric value without unit symbols.
+    description: Central quantitative result, or a declared missing/qualitative state.
+  metric_sd:
+    tier: 2
+    weight: 0.6
+    field_type: numeric_continuous
+    format: Non-negative finite standard deviation in metric_unit.
+    description: Reported standard deviation, not standard error or an inferred dispersion.
+  metric_unit:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    ncns_role: unit
+    format: UCUM-compatible unit where possible; otherwise a contract-versioned source-faithful unit.
+    description: Unit associated with metric_value and metric_sd.
+  p_value:
+    tier: 3
+    weight: 0.3
+    field_type: numeric_continuous
+    format: Finite number from 0 through 1; keep any reported inequality in quote_snippet.
+    description: Reported statistical p-value for the atomic comparison.
+  qualitative_outcome:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *qualitative_outcome
+    description: Source-supported qualitative result when a quantitative result is absent or supplementary.
+  peptide_concentration:
+    tier: 2
+    weight: 0.6
+    field_type: structured
+    format: Object with value, unit, and value_op; unit follows the metric_unit policy.
+    description: Peptide exposure concentration and operator used for the atomic condition.
+  condition_ph:
+    tier: 2
+    weight: 0.6
+    field_type: numeric_continuous
+    format: Finite reported pH value without a unit.
+    description: Experimental pH associated with the result.
+  condition_temperature_c:
+    tier: 2
+    weight: 0.6
+    field_type: numeric_continuous
+    format: Finite numeric temperature in degrees Celsius after explicit unit conversion.
+    description: Experimental temperature associated with the result.
+  condition_buffer_or_medium:
+    tier: 2
+    weight: 0.6
+    field_type: free_text
+    format: Source-faithful buffer, medium, solvent, or biological-fluid description.
+    description: Medium in which the atomic assay was conducted.
+  control_type:
+    tier: 2
+    weight: 0.6
+    field_type: categorical
+    enum: *control_type
+    description: Comparator or control class, including an explicitly reported absence of control.
+  section_path:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Ordered document headings joined with the parser's stable path separator.
+    description: Hierarchical location supporting the record.
+  subsection_label:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: Source subsection number or label without invented hierarchy.
+    description: Most specific source-provided subsection identifier.
+  figure_ref:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: Source figure label and panel where applicable.
+    description: Figure supporting the record.
+  table_ref:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: Source table label and row or column where applicable.
+    description: Table supporting the record.
+  page_no:
+    tier: 2
+    weight: 0.6
+    field_type: identifier
+    format: Printed or parsed document page locator retained as a string.
+    description: Page-level provenance for the cited evidence.
+  quote_snippet:
+    tier: 1
+    weight: 1.0
+    field_type: free_text
+    format: Exact contiguous source passage after documented whitespace normalization.
+    description: Verbatim evidence supporting the entity, assay, and result assertions.
+  trace_status:
+    tier: 1
+    weight: 1.0
+    field_type: categorical
+    enum: *trace_status
+    description: Review state of evidence locators and source support, distinct from database record state.

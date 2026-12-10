@@ -1,0 +1,4 @@
+experiment:
+  name: a5_no_mcp
+ablation:
+  enable_mcp_gate: false

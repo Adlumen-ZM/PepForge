@@ -1,0 +1,4 @@
+experiment:
+  name: a1_no_codesign
+ablation:
+  enable_co_design: false

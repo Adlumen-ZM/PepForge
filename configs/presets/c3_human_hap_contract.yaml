@@ -1,0 +1,4 @@
+experiment:
+  name: c3_human_hap_contract
+ablation:
+  contract_source: human_hap

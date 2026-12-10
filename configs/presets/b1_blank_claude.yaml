@@ -1,0 +1,6 @@
+experiment:
+  name: b1_blank_claude
+docker:
+  profile: blank
+prompts:
+  skill_enabled: false

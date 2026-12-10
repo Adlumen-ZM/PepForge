@@ -1,0 +1,37 @@
+experiment:
+  name: pepforge_full
+  seed: 42
+backend:
+  kind: claude_sdk
+  model: ""
+  max_turns: 30
+  timeout_sec: 300
+  temperature: 0.0
+  reasoning_effort: medium
+docker:
+  image: "pepforge-runner:v0.1.0"
+  profile: pepforge
+  memory: 2g
+  cpus: "2.0"
+  mount_cache: ro_t4
+ablation:
+  enable_co_design: true
+  co_design_max_rounds: 6
+  enable_test_refine: true
+  test_refine_max_rounds: 3
+  enable_screen: true
+  vision_mode: risk_flag
+  enable_review_loop: true
+  review_max_rounds: 3
+  review_gate:
+    min_s_rev: 0.90
+    require_c_seq_one: true
+    require_c_val_one: true
+    min_c_comp: 0.50
+  enable_mcp_gate: true
+  per_paper_sandbox: true
+  contract_source: agent_hitl
+  external_contract_path: null
+prompts:
+  agent_variant: default
+  skill_enabled: true

@@ -1,0 +1,4 @@
+experiment:
+  name: c0_zeroshot_contract
+ablation:
+  contract_source: zero_shot

@@ -1,0 +1,4 @@
+experiment:
+  name: a2_no_screen
+ablation:
+  enable_screen: false

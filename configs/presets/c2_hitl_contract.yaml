@@ -1,0 +1,4 @@
+experiment:
+  name: c2_hitl_contract
+ablation:
+  contract_source: agent_hitl

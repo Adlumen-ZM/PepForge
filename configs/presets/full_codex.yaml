@@ -1,0 +1,4 @@
+experiment:
+  name: full_codex
+backend:
+  kind: codex_sdk

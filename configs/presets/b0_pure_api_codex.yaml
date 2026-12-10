@@ -1,0 +1,17 @@
+experiment:
+  name: b0_pure_api_codex
+backend:
+  kind: pure_api
+  provider: openai
+docker:
+  profile: blank
+ablation:
+  enable_co_design: false
+  enable_test_refine: false
+  enable_screen: false
+  enable_review_loop: false
+  enable_mcp_gate: false
+  per_paper_sandbox: false
+  contract_source: zero_shot
+prompts:
+  skill_enabled: false
