@@ -16,7 +16,7 @@ PubMed/NCBI E-utilities and Europe PMC accept different field syntax. A query th
 | Exact date range | `2020/01/01:2025/12/31[dp]` | `FIRST_PDATE:[2020-01-01 TO 2025-12-31]` |
 | Language | `English[la]` | `LANG:en` |
 | Author / journal | `Smith J[au]`, `"Journal Name"[ta]` | `AUTH:"Smith J"`, `JOURNAL:"Journal Name"` |
-| Open access / full text | `"pmc open access"[filter]` | `OPEN_ACCESS:y`, `HAS_FT:y` |
+| Open access / full text | `"pubmed pmc"[sb]` or `"free full text"[filter]` (never `"pmc open access"[filter]`) | `OPEN_ACCESS:y`, `HAS_FT:y` |
 | Has abstract | `hasabstract[text]` | Not a standard field; omit |
 | Record identity | `12345678[uid]`, `12345678[pmid]` | `EXT_ID:12345678 AND SRC:MED` |
 
@@ -54,7 +54,8 @@ English[la]
 Open-access and abstract filters:
 
 ```text
-"pmc open access"[filter]
+"pubmed pmc"[sb]
+"free full text"[filter]
 hasabstract[text]
 ```
 
@@ -127,7 +128,7 @@ Lowercase `and`, `or`, `not`, and `to` are not Boolean operators in Europe PMC; 
 
 ## 5. Deterministic self-check workflow
 
-Validate every draft query against its source before retrieval:
+Validate every draft query against its source before retrieval using the `pepforge-search` MCP tools (`validate_search_query(query, source)` and offline `check_search_dialect(query, source)`) when mounted, or the CLI helper:
 
 ```bash
 python3 /opt/pepforge/skills/pepforge/scripts/search_fetch.py validate-query \

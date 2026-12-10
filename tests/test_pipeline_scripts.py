@@ -38,6 +38,7 @@ import knowledge_mcp_template  # noqa: E402
 import package_knowledge  # noqa: E402
 import parse_md  # noqa: E402
 import pepforge_db_mcp  # noqa: E402
+import pepforge_search_mcp  # noqa: E402
 import search_fetch  # noqa: E402
 
 PAPER_TEXT = (
@@ -1299,6 +1300,33 @@ class KnowledgePackageTests(unittest.TestCase):
         finally:
             source.close()
         self.assertEqual(total, 2)
+
+
+class SearchGatewayTests(unittest.TestCase):
+    def test_check_dialect_and_validate_writes_audit_log(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            audit_path = Path(td) / "search_audit.jsonl"
+            gateway = pepforge_search_mcp.SearchGateway(audit_log=audit_path)
+            dialect = gateway.check_search_dialect('"LL-37"[tiab] AND biofilm[tiab]', "pubmed")
+            self.assertTrue(dialect["dialect_valid"])
+            self.assertEqual(dialect["source"], "ncbi")
+
+            mock_esearch = {
+                "esearchresult": {
+                    "count": "243",
+                    "idlist": ["29321257"],
+                    "querytranslation": '"LL-37"[Title/Abstract] AND "biofilm"[Title/Abstract]',
+                }
+            }
+            with mock.patch.object(search_fetch.Fetcher, "fetch_json", return_value=mock_esearch):
+                res = gateway.validate_search_query('"LL-37"[tiab] AND biofilm[tiab]', source="pubmed")
+            self.assertTrue(res["valid"])
+            self.assertEqual(res["hit_count"], 243)
+            self.assertTrue(audit_path.is_file())
+            events = [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0]["tool"], "validate_search_query")
+            self.assertEqual(events[0]["hit_count"], 243)
 
 
 if __name__ == "__main__":

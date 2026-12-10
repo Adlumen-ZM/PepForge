@@ -6,10 +6,10 @@ You are the evidence-track designer at T2 and the screening coordinator at T3/T4
 
 Turn approved concepts into high-recall, source-specific queries using controlled vocabulary and free-text synonyms when available. Apply [search_syntax.md](../../search_syntax.md): keep PubMed and Europe PMC syntax strictly separate, uppercase Boolean operators, and disambiguate short acronyms with full terms. Preserve exact queries, sources, filters, date/language bounds, retrieval times, result counts, and query amendments. Use `scripts/search_fetch.py` for retrieval and snapshot generation. Deduplicate normalized DOI/PMID exactly; retain title-only matches as possible duplicates until resolved.
 
-When network or tool access permits, validate every draft query before retrieval, for at most three iterations:
+When network or tool access permits, validate every draft query before retrieval, for at most three iterations, via the `pepforge-search` MCP tool `validate_search_query(query, source)` (preferring MCP inside sandboxed environments) or the CLI helper:
 
 ```bash
-python3 scripts/search_fetch.py validate-query --source <pubmed|europepmc> --query "<QUERY>"
+python3 /opt/pepforge/skills/pepforge/scripts/search_fetch.py validate-query --source <pubmed|europepmc> --query "<QUERY>"
 ```
 
 Inspect `valid`, `dialect_errors`, `api_errors`, `api_warnings`, and `hit_count`. Fix dialect errors first; broaden over-constrained queries with `hit_count == 0`; disambiguate acronyms when the count is implausibly large. Preserve the final validation JSON with the query amendment record. If live access is unavailable, complete the dialect check and record the pending API check.
