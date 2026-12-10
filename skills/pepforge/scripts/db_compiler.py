@@ -56,14 +56,17 @@ Paths come from ``--contract`` / ``--db`` or ``PEPFORGE_CONTRACT_PATH`` /
 from __future__ import annotations
 
 import argparse
+import csv
 import difflib
 import hashlib
+import io
 import json
 import os
 import re
 import sqlite3
 import sys
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -772,7 +775,7 @@ DDL_STATEMENTS: tuple[str, ...] = (
     review_id TEXT PRIMARY KEY,
     record_id TEXT NOT NULL REFERENCES paper_entity_records(record_id) ON DELETE CASCADE,
     paper_id TEXT,
-    verdict TEXT NOT NULL CHECK (verdict IN ('verified', 'rejected')),
+    verdict TEXT NOT NULL CHECK (verdict IN ('pending', 'verified', 'rejected')),
     s_rev REAL NOT NULL,
     c_seq REAL NOT NULL,
     c_val REAL NOT NULL,
@@ -1720,7 +1723,14 @@ _RECORD_COLUMNS = (
 )
 
 
-def _record_row(record: Mapping[str, Any], score: Mapping[str, Any], paper_id: str, status: str) -> dict[str, Any]:
+def _record_row(
+    record: Mapping[str, Any],
+    score: Mapping[str, Any],
+    paper_id: str,
+    status: str,
+    *,
+    record_id: str | None = None,
+) -> dict[str, Any]:
     parsed = parse_record_value(record)
     metric_name = _first(record, "metric_name", "metric_type", "metric", "activity_label", default=None)
     value_details = score.get("details", {}).get("value", {})
@@ -1745,7 +1755,7 @@ def _record_row(record: Mapping[str, Any], score: Mapping[str, Any], paper_id: s
         normalized_entity = re.sub(r"\s+", " ", str(normalized_entity)).strip().lower()
     now = utc_now()
     return {
-        "record_id": _record_id(record),
+        "record_id": str(record_id or "").strip() or _record_id(record),
         "paper_id": paper_id,
         "entity_name_raw": _first(record, "entity_name_raw", "entity_name", default=None),
         "entity_name_normalized": normalized_entity,
@@ -1788,18 +1798,43 @@ def write_pending_record(
     paper: Mapping[str, Any] | None = None,
     reviewer: str | None = None,
     status: str = STATUS_PENDING,
+    record_id: str | None = None,
+    supersedes_record_id: str | None = None,
 ) -> dict[str, Any]:
-    """Score and upsert one record as ``pending`` with components and evidence."""
+    """Score and upsert one record as ``pending`` with components and evidence.
+
+    ``record_id`` lets a later review round update the exact draft in place
+    (``ON CONFLICT(record_id) DO UPDATE``).  When ``supersedes_record_id`` names
+    a different row that is still pending, that stale draft is marked
+    ``rejected`` with ``verdict_reason = 'superseded by <record_id>'`` in the
+    same transaction.
+    """
     if status not in STATUSES:
         raise ValueError("invalid status: %r" % (status,))
     spec = normalize_contract(contract)
     if not isinstance(record, Mapping):
         raise TypeError("record must be a mapping")
+    target_record_id = str(record_id or record.get("record_id") or "").strip() or _record_id(record)
+    superseded_record_id = str(supersedes_record_id or "").strip() or None
     score = score_record(record, paper_text, spec)
     paper_id = _paper_id_for(record, paper)
-    row = _record_row(record, score, paper_id, status)
+    row = _record_row(record, score, paper_id, status, record_id=target_record_id)
+    superseded = False
     with connection:
         _ensure_paper(connection, paper_id, record, paper)
+        if superseded_record_id and superseded_record_id != target_record_id:
+            cursor = connection.execute(
+                "UPDATE paper_entity_records SET status = ?, verdict_reason = ?, updated_at = ? "
+                "WHERE record_id = ? AND status = ?",
+                (
+                    STATUS_REJECTED,
+                    "superseded by " + target_record_id,
+                    utc_now(),
+                    superseded_record_id,
+                    STATUS_PENDING,
+                ),
+            )
+            superseded = (cursor.rowcount or 0) > 0
         columns = ", ".join(_RECORD_COLUMNS)
         placeholders = ", ".join("?" for _ in _RECORD_COLUMNS)
         updates = ", ".join(
@@ -1861,6 +1896,8 @@ def write_pending_record(
         "status": status,
         "score": score,
         "reviewer": reviewer,
+        "superseded_record_id": superseded_record_id,
+        "superseded": superseded,
     }
 
 
@@ -1947,8 +1984,20 @@ def canonical_peptide_rows(connection: sqlite3.Connection, *, limit: int = 200) 
     return {"count": len(rows), "canonical_peptides": [dict(row) for row in rows]}
 
 
-def _review_id(record_id: str, verdict: str, reviewer: str | None, created_at: str) -> str:
+def _review_id(
+    record_id: str,
+    verdict: str,
+    reviewer: str | None,
+    created_at: str,
+    *,
+    round_number: int | None = None,
+    sequence: int = 0,
+) -> str:
     payload = "%s|%s|%s|%s" % (record_id, verdict, reviewer or "", created_at)
+    if round_number is not None:
+        # Rounds may be submitted within the same second; salt the audit id so
+        # each round receives a distinct, traceable review row.
+        payload += "|round=%d|seq=%d" % (round_number, sequence)
     return "rv_" + sha256_bytes(payload.encode("utf-8"))[:24]
 
 
@@ -1961,18 +2010,35 @@ def submit_review_verdict(
     notes: str = "",
     contract: CompiledContract | Mapping[str, Any] | str | os.PathLike[str],
     paper_text: Any = None,
+    round_number: int | None = None,
+    max_rounds: int = 3,
 ) -> dict[str, Any]:
     """Apply the quote gatekeeper and ``S_rev`` audit, then store a verdict.
 
-    A human ``verified`` submission is downgraded to ``rejected`` when the stored
-    quote does not clear ``quote_match_threshold`` or ``c_cite < 2/3``; every
-    submission is written to ``review_logs`` with the rubric values.
+    A human ``verified`` submission is downgraded when the stored quote does not
+    clear ``quote_match_threshold`` or ``c_cite < 2/3``; every submission is
+    written to ``review_logs`` with the rubric values.
+
+    Without ``round_number`` the Step 1 single-shot behaviour is preserved: a
+    failed ``verified`` submission is immediately ``rejected``.  With an explicit
+    review round, a failed gate before ``max_rounds`` keeps the record
+    ``pending`` (``needs_retry=True``) so the next extraction round can revise
+    the same draft; the final round transitions it to ``rejected``.
     """
     requested = str(verdict or "").strip().lower()
     if requested not in (VERDICT_VERIFIED, VERDICT_REJECTED):
         raise ValueError("verdict must be 'verified' or 'rejected'")
     if not str(reviewer or "").strip():
         raise ValueError("reviewer is required")
+    if isinstance(max_rounds, bool) or not isinstance(max_rounds, int) or max_rounds < 1:
+        raise ValueError("max_rounds must be an integer >= 1")
+    if round_number is not None:
+        if (
+            isinstance(round_number, bool)
+            or not isinstance(round_number, int)
+            or round_number < 1
+        ):
+            raise ValueError("round_number must be an integer >= 1")
     row = connection.execute(
         "SELECT * FROM paper_entity_records WHERE record_id = ?", (record_id,)
     ).fetchone()
@@ -2002,15 +2068,66 @@ def submit_review_verdict(
         if float(row["c_comp"] or 0.0) < spec.min_c_comp:
             reasons.append("c_comp %.2f < %.2f" % (float(row["c_comp"] or 0.0), spec.min_c_comp))
     gate_passed = not reasons
-    final_verdict = (
-        VERDICT_VERIFIED if requested == VERDICT_VERIFIED and gate_passed else VERDICT_REJECTED
-    )
+    needs_retry = False
+    if requested == VERDICT_VERIFIED and gate_passed:
+        final_verdict = VERDICT_VERIFIED
+    elif requested == VERDICT_REJECTED:
+        final_verdict = VERDICT_REJECTED
+    elif round_number is None:
+        # Step 1 single-shot semantics: a failed human verification is rejected.
+        final_verdict = VERDICT_REJECTED
+    elif round_number < max_rounds:
+        final_verdict = STATUS_PENDING
+        needs_retry = True
+    else:
+        final_verdict = VERDICT_REJECTED
     note_text = str(notes or "").strip()
     if requested == VERDICT_VERIFIED and not gate_passed:
-        note_text = (note_text + " | gate rejection: " + "; ".join(reasons)).strip(" |")
+        if final_verdict == STATUS_PENDING:
+            note_text = (
+                note_text
+                + " | review round %d/%d failed gate: %s"
+                % (round_number, max_rounds, "; ".join(reasons))
+            ).strip(" |")
+        elif round_number is None:
+            note_text = (note_text + " | gate rejection: " + "; ".join(reasons)).strip(" |")
+        else:
+            note_text = (
+                note_text
+                + " | gate rejection after review round %d/%d: %s"
+                % (round_number, max_rounds, "; ".join(reasons))
+            ).strip(" |")
     now = utc_now()
-    review_id = _review_id(record_id, requested, reviewer, now)
+    review_sequence = 0
+    if round_number is not None:
+        review_sequence = int(
+            connection.execute(
+                "SELECT COUNT(*) FROM review_logs WHERE record_id = ?", (record_id,)
+            ).fetchone()[0]
+            or 0
+        )
+    review_id = _review_id(
+        record_id,
+        requested,
+        reviewer,
+        now,
+        round_number=round_number,
+        sequence=review_sequence,
+    )
     feedback = reasons if (requested == VERDICT_VERIFIED and not gate_passed) else []
+    feedback_payload: dict[str, Any] = {
+        "reasons": feedback,
+        "requested_verdict": requested,
+        "quote_similarity": similarity,
+    }
+    if round_number is not None:
+        feedback_payload.update(
+            {
+                "round_number": round_number,
+                "max_rounds": max_rounds,
+                "needs_retry": needs_retry,
+            }
+        )
     with connection:
         connection.execute(
             "UPDATE paper_entity_records SET status = ?, verdict_reason = ?, updated_at = ? "
@@ -2035,8 +2152,7 @@ def submit_review_verdict(
                 1 if gate_passed else 0,
                 reviewer,
                 note_text,
-                canonical_json({"reasons": feedback, "requested_verdict": requested,
-                                "quote_similarity": similarity}),
+                canonical_json(feedback_payload),
                 RUBRIC_VERSION,
                 now,
             ),
@@ -2045,8 +2161,12 @@ def submit_review_verdict(
         "record_id": record_id,
         "paper_id": row["paper_id"],
         "requested_verdict": requested,
+        "status": final_verdict,
         "verdict": final_verdict,
         "accepted": final_verdict == VERDICT_VERIFIED,
+        "needs_retry": needs_retry,
+        "round_number": round_number,
+        "max_rounds": max_rounds,
         "review_id": review_id,
         "reviewer": reviewer,
         "notes": note_text,
@@ -2065,6 +2185,296 @@ def submit_review_verdict(
             "c_comp": float(row["c_comp"] or 0.0),
         },
         "created_at": now,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Deterministic T5 exports
+# ---------------------------------------------------------------------------
+
+_EXPORT_COLUMNS: tuple[str, ...] = (
+    "record_id",
+    "paper_id",
+    "entity_name_raw",
+    "entity_name_normalized",
+    "sequence_raw",
+    "sequence_normalized",
+    "modification_signature",
+    "activity_label",
+    "metric_name",
+    "value_raw",
+    "value_op",
+    "value_numeric",
+    "value_low",
+    "value_high",
+    "metric_unit",
+    "metric_unit_canonical",
+    "value_canonical",
+    "quote_snippet",
+    "quote_similarity",
+    "page_ref",
+    "table_ref",
+    "status",
+    "s_rev",
+    "c_seq",
+    "c_val",
+    "c_cite",
+    "c_comp",
+    "verdict_reason",
+    "created_at",
+    "updated_at",
+)
+
+
+def _atomic_write_text(path: Path, text: str) -> Path:
+    """Write UTF-8 text atomically (temp file + ``os.replace``), LF preserved."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            path.chmod(0o644)
+        except OSError:
+            pass
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+    os.replace(temporary, path)
+    return path
+
+
+def _csv_text(rows: Sequence[Mapping[str, Any]]) -> str:
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(
+        buffer,
+        fieldnames=list(_EXPORT_COLUMNS),
+        extrasaction="ignore",
+        lineterminator="\n",
+    )
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(
+            {
+                column: "" if row.get(column) is None else row.get(column)
+                for column in _EXPORT_COLUMNS
+            }
+        )
+    return buffer.getvalue()
+
+
+def _numeric_summary(rows: Sequence[Mapping[str, Any]], column: str) -> dict[str, Any]:
+    values = [
+        float(row[column])
+        for row in rows
+        if row.get(column) is not None
+    ]
+    if not values:
+        return {"count": 0, "mean": None, "min": None, "max": None}
+    return {
+        "count": len(values),
+        "mean": round(sum(values) / len(values), 6),
+        "min": round(min(values), 6),
+        "max": round(max(values), 6),
+    }
+
+
+def _component_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {
+        column: _numeric_summary(rows, column)
+        for column in ("c_seq", "c_val", "c_cite", "c_comp")
+    }
+
+
+def export_run_outputs(
+    db_path: str | os.PathLike[str],
+    export_dir: str | os.PathLike[str],
+    *,
+    include_rejected: bool = True,
+) -> dict[str, Any]:
+    """Write deterministic T5 flat exports, JSON summary and QA Markdown.
+
+    Files (UTF-8, LF, atomic replacement):
+    ``verified_records.csv`` (verified rows only), ``all_records.csv`` and
+    ``experiment_records.csv`` (all rows, or non-rejected rows when
+    ``include_rejected=False``), ``results.json`` and ``qa_report.md``.
+    """
+    database = Path(db_path).expanduser()
+    target_dir = Path(export_dir).expanduser()
+    connection = connect(database, readonly=True)
+    try:
+        rows = [
+            dict(row)
+            for row in connection.execute(
+                "SELECT * FROM paper_entity_records ORDER BY record_id"
+            ).fetchall()
+        ]
+        try:
+            canonical_count = int(
+                connection.execute("SELECT COUNT(*) FROM canonical_peptide").fetchone()[0] or 0
+            )
+        except sqlite3.Error:
+            canonical_count = 0
+    finally:
+        connection.close()
+
+    total = len(rows)
+    status_counts = {
+        status: sum(1 for row in rows if row.get("status") == status)
+        for status in STATUSES
+    }
+    status_counts["total"] = total
+    verified_rows = [row for row in rows if row.get("status") == STATUS_VERIFIED]
+    exported_rows = (
+        list(rows)
+        if include_rejected
+        else [row for row in rows if row.get("status") != STATUS_REJECTED]
+    )
+    rejection_reasons = Counter(
+        str(row.get("verdict_reason") or "").strip() or "(no reason recorded)"
+        for row in rows
+        if row.get("status") == STATUS_REJECTED
+    )
+    reason_rows = [
+        {"reason": reason, "count": count}
+        for reason, count in sorted(rejection_reasons.items(), key=lambda item: (-item[1], item[0]))
+    ]
+    s_rev_summary = _numeric_summary(rows, "s_rev")
+    verified_s_rev_summary = _numeric_summary(verified_rows, "s_rev")
+    component_summary = _component_summary(rows)
+    verified_component_summary = _component_summary(verified_rows)
+
+    results = {
+        "schema_version": 1,
+        "database": str(database),
+        "include_rejected": bool(include_rejected),
+        "columns": list(_EXPORT_COLUMNS),
+        "counts": dict(status_counts),
+        "exported_counts": {
+            "verified_records": len(verified_rows),
+            "all_records": len(exported_rows),
+            "experiment_records": len(exported_rows),
+        },
+        "s_rev": s_rev_summary,
+        "verified_s_rev": verified_s_rev_summary,
+        "components": component_summary,
+        "verified_components": verified_component_summary,
+        "rejection_reasons": reason_rows,
+        "canonical_peptides": {
+            "cluster_count": canonical_count,
+        },
+    }
+
+    def _fmt(value: Any) -> str:
+        return "n/a" if value is None else ("%.6f" % float(value))
+
+    qa_lines = [
+        "# PepForge T5 export QA report",
+        "",
+        "Database: `%s`" % database,
+        "Include rejected records: `%s`" % ("true" if include_rejected else "false"),
+        "",
+        "## Status counts",
+        "",
+        "| Status | Count |",
+        "| --- | --- |",
+        "| pending | %d |" % status_counts[STATUS_PENDING],
+        "| verified | %d |" % status_counts[STATUS_VERIFIED],
+        "| rejected | %d |" % status_counts[STATUS_REJECTED],
+        "| total | %d |" % total,
+        "",
+        "Exported rows: %d." % len(exported_rows),
+        "",
+        "## S_rev summary",
+        "",
+        "| Scope | Count | Mean | Min | Max |",
+        "| --- | --- | --- | --- | --- |",
+        "| all records | %d | %s | %s | %s |"
+        % (
+            s_rev_summary["count"],
+            _fmt(s_rev_summary["mean"]),
+            _fmt(s_rev_summary["min"]),
+            _fmt(s_rev_summary["max"]),
+        ),
+        "| verified records | %d | %s | %s | %s |"
+        % (
+            verified_s_rev_summary["count"],
+            _fmt(verified_s_rev_summary["mean"]),
+            _fmt(verified_s_rev_summary["min"]),
+            _fmt(verified_s_rev_summary["max"]),
+        ),
+        "",
+        "## Component breakdown (mean over all records)",
+        "",
+        "| Component | Count | Mean | Min | Max |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for column in ("c_seq", "c_val", "c_cite", "c_comp"):
+        summary = component_summary[column]
+        qa_lines.append(
+            "| %s | %d | %s | %s | %s |"
+            % (
+                column,
+                summary["count"],
+                _fmt(summary["mean"]),
+                _fmt(summary["min"]),
+                _fmt(summary["max"]),
+            )
+        )
+    qa_lines.extend(["", "## Rejection reasons", ""])
+    if reason_rows:
+        for item in reason_rows:
+            qa_lines.append("- (%d) %s" % (item["count"], item["reason"]))
+    else:
+        qa_lines.append("- none")
+    qa_lines.extend(
+        [
+            "",
+            "## Canonical peptides",
+            "",
+            "- canonical peptide clusters: %d" % canonical_count,
+            "",
+        ]
+    )
+
+    files = {
+        "verified_records.csv": target_dir / "verified_records.csv",
+        "all_records.csv": target_dir / "all_records.csv",
+        "experiment_records.csv": target_dir / "experiment_records.csv",
+        "results.json": target_dir / "results.json",
+        "qa_report.md": target_dir / "qa_report.md",
+    }
+    all_csv = _csv_text(exported_rows)
+    _atomic_write_text(files["verified_records.csv"], _csv_text(verified_rows))
+    _atomic_write_text(files["all_records.csv"], all_csv)
+    _atomic_write_text(files["experiment_records.csv"], all_csv)
+    _atomic_write_text(
+        files["results.json"],
+        json.dumps(results, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+    )
+    _atomic_write_text(files["qa_report.md"], "\n".join(qa_lines))
+
+    named_files = {path.name: str(path) for path in files.values()}
+    named_files.update({path.stem: str(path) for path in files.values()})
+    reason_counts = {item["reason"]: item["count"] for item in reason_rows}
+    return {
+        "db_path": str(database),
+        "export_dir": str(target_dir),
+        "include_rejected": bool(include_rejected),
+        "files": named_files,
+        "paths": named_files,
+        "verified_records_csv": named_files["verified_records.csv"],
+        "all_records_csv": named_files["all_records.csv"],
+        "experiment_records_csv": named_files["experiment_records.csv"],
+        "results_json": named_files["results.json"],
+        "qa_report_md": named_files["qa_report.md"],
+        "counts": dict(status_counts),
+        "status_counts": dict(status_counts),
+        "exported_counts": dict(results["exported_counts"]),
+        "s_rev": dict(s_rev_summary),
+        "components": component_summary,
+        "rejection_reasons": reason_rows,
+        "rejection_reason_counts": reason_counts,
+        "canonical_peptides": canonical_count,
+        "canonical_peptide_clusters": canonical_count,
+        "results": results,
     }
 
 
@@ -2183,6 +2593,16 @@ def _cmd_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_export(args: argparse.Namespace) -> int:
+    report = export_run_outputs(
+        _resolve_db(args.db),
+        args.export_dir,
+        include_rejected=not args.exclude_rejected,
+    )
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--contract", help="frozen contract.json (or PEPFORGE_CONTRACT_PATH)")
@@ -2218,6 +2638,15 @@ def build_parser() -> argparse.ArgumentParser:
     summary_parser.add_argument("--limit", type=int, default=50)
     summary_parser.add_argument("--canonical", action="store_true")
     summary_parser.set_defaults(func=_cmd_summary)
+
+    export_parser = sub.add_parser("export", help="write deterministic T5 CSV/JSON/QA exports")
+    export_parser.add_argument("--export-dir", required=True)
+    export_parser.add_argument(
+        "--exclude-rejected",
+        action="store_true",
+        help="omit rejected rows from all_records.csv/experiment_records.csv",
+    )
+    export_parser.set_defaults(func=_cmd_export)
     return parser
 
 

@@ -20,6 +20,32 @@ There is no direct `rejected → verified` transition and no manual state overri
 
 Only `verified` rows enter admitted evidence tables. Keep `pending` and `rejected` rows in review/staging storage so that exclusions and failures remain auditable. State alone is insufficient for admission: the compiler recomputes every predicate below.
 
+## Review-round contract
+
+`submit_review_verdict(record_id, verdict, reviewer, ..., round_number=None, max_rounds=3)` implements the T4 loop. `max_rounds` must be at least 1, and an explicit `round_number` must be at least 1.
+
+```text
+requested == verified and gate passes        -> verified, needs_retry = False
+requested == rejected                        -> rejected, needs_retry = False
+requested == verified, gate fails, no round  -> rejected, needs_retry = False  (single-shot Step 1 compatibility)
+requested == verified, gate fails, round < max_rounds -> pending,  needs_retry = True
+requested == verified, gate fails, round >= max_rounds -> rejected, needs_retry = False
+```
+
+Every call is written to `review_logs`. A retained `pending` round records `verdict = 'pending'`, `quote_gate_passed = 0`, and `feedback_json` containing `reasons`, `requested_verdict`, `quote_similarity`, `round_number`, `max_rounds`, and `needs_retry = true`, so intermediate failures remain auditable even though `paper_entity_records.status` stays `pending`. The returned object always includes `status`, `verdict`, `accepted`, `needs_retry`, `round_number`, and `max_rounds` alongside the review id, gate, and rubric scores.
+
+A caller that disables the loop (`enable_review_loop = false`) invokes `submit_review_verdict(..., round_number=1, max_rounds=1)`: the first failed verification is rejected immediately. A passing record is admitted on any round.
+
+## Draft revision and supersession
+
+`write_pending_record(record, paper_text, contract, ..., record_id=None, supersedes_record_id=None)` scores and upserts a staged record. The target id is `record_id`, else `record["record_id"]`, else a deterministic content hash. Passing the existing `record_id` on rounds 2..n updates that exact pending row through `ON CONFLICT(record_id) DO UPDATE` and replaces its components and evidence, so stale drafts do not accumulate.
+
+When `supersedes_record_id` names a different row that is still `pending`, the same transaction marks the old row `status = 'rejected'` with `verdict_reason = 'superseded by <target record_id>'`. A missing or already-decided row is left untouched. This is a housekeeping rejection, not an admission decision; the replacement row still passes the normal review gate.
+
+## Flat exports
+
+`export_run_outputs(db_path, export_dir, include_rejected=True)` writes UTF-8, LF-terminated, atomically replaced T5 artifacts: `verified_records.csv` (verified rows only), `all_records.csv` and `experiment_records.csv` (all rows, or non-rejected rows when `include_rejected=False`), `results.json`, and `qa_report.md`. The JSON and QA report record per-status counts, `S_rev` mean/min/max, component breakdowns, rejection reasons, and the canonical peptide cluster count. Exports read the committed database only and never mutate evidence.
+
 ## Stored review fields
 
 The following logical columns are required in review storage; physical table partitioning is an implementation choice.

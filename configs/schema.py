@@ -48,7 +48,9 @@ class BackendConfig(_StrictModel):
     max_turns: int = Field(default=30, ge=1)
     timeout_sec: int = Field(default=300, ge=1)
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
-    reasoning_effort: Literal["low", "medium", "high"] = "medium"
+    reasoning_effort: Literal[
+        "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"
+    ] = "medium"
 
     @model_validator(mode="after")
     def validate_provider(self) -> "BackendConfig":

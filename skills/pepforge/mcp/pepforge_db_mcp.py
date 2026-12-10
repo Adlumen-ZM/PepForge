@@ -6,16 +6,21 @@ Tools
 ``write_pending_record``
     Score one extracted record with the frozen rubric, store it as ``pending``
     together with its components and evidence, and return the checklist plus
-    targeted feedback strings.
+    targeted feedback strings.  Optional ``record_id``/``supersedes_record_id``
+    let a later review round revise a draft in place or retire a stale one.
 ``read_pending_records``
     Read pending records (payload, scores, components) for review.
 ``submit_review_verdict``
     Record a human ``verified``/``rejected`` verdict.  The quote gatekeeper
     (``c_cite`` similarity against the paper text) and the ``S_rev`` gates are
-    enforced; a failed ``verified`` submission is stored as ``rejected`` with
-    the reasons and an audit row in ``review_logs``.
+    enforced; every submission is audited in ``review_logs``.  Optional
+    ``round_number``/``max_rounds`` keep a failed gate ``pending`` until the
+    final round, then transition the record to ``rejected``.
 ``list_paper_summary``
     Aggregate pending/verified/rejected counts and mean ``S_rev`` per paper.
+
+:meth:`DatabaseGateway.export_outputs` is a plain-Python T5 helper that writes
+deterministic CSV, JSON and QA Markdown exports without going through MCP.
 
 The :class:`DatabaseGateway` class is pure Python and importable without
 ``fastmcp``; the server object is only built on demand.  Paths come from
@@ -104,13 +109,23 @@ class DatabaseGateway:
         paper_text: Any,
         paper: Mapping[str, Any] | None = None,
         reviewer: str | None = None,
+        *,
+        record_id: str | None = None,
+        supersedes_record_id: str | None = None,
     ) -> dict[str, Any]:
         if not isinstance(record, Mapping):
             raise ValueError("record must be a JSON object")
         connection = self.connect()
         try:
             result = db_compiler.write_pending_record(
-                connection, record, paper_text, self.contract, paper=paper, reviewer=reviewer
+                connection,
+                record,
+                paper_text,
+                self.contract,
+                paper=paper,
+                reviewer=reviewer,
+                record_id=record_id,
+                supersedes_record_id=supersedes_record_id,
             )
         finally:
             connection.close()
@@ -131,6 +146,8 @@ class DatabaseGateway:
             "feedback": score["feedback"],
             "quote_similarity": score["details"]["citation"]["quote_similarity"],
             "thresholds": score["thresholds"],
+            "superseded_record_id": result.get("superseded_record_id"),
+            "superseded": result.get("superseded", False),
         }
 
     def read_pending_records(self, limit: int = 20, paper_id: str | None = None) -> dict[str, Any]:
@@ -147,15 +164,31 @@ class DatabaseGateway:
         reviewer: str,
         notes: str = "",
         paper_text: Any = None,
+        *,
+        round_number: int | None = None,
+        max_rounds: int = 3,
     ) -> dict[str, Any]:
         connection = self.connect()
         try:
             return db_compiler.submit_review_verdict(
                 connection, record_id, verdict, reviewer,
                 notes=notes, contract=self.contract, paper_text=paper_text,
+                round_number=round_number, max_rounds=max_rounds,
             )
         finally:
             connection.close()
+
+    def export_outputs(
+        self,
+        export_dir: str | os.PathLike[str] | None = None,
+        *,
+        include_rejected: bool = True,
+    ) -> dict[str, Any]:
+        """Write the deterministic T5 CSV/JSON/QA exports for this database."""
+        target = Path(export_dir) if export_dir is not None else self.db_path.parent / "exports"
+        return db_compiler.export_run_outputs(
+            self.db_path, target, include_rejected=include_rejected
+        )
 
     def list_paper_summary(self, limit: int = 50) -> dict[str, Any]:
         connection = self.connect()
@@ -185,9 +218,22 @@ def build_server(gateway: DatabaseGateway) -> Any:
     @server.tool
     def write_pending_record(record: dict[str, Any], paper_text: Any,
                              paper: dict[str, Any] | None = None,
-                             reviewer: str | None = None) -> dict[str, Any]:
-        """Score and store one extracted peptide record as pending."""
-        return gateway.write_pending_record(record, paper_text, paper, reviewer)
+                             reviewer: str | None = None,
+                             record_id: str | None = None,
+                             supersedes_record_id: str | None = None) -> dict[str, Any]:
+        """Score and store one extracted peptide record as pending.
+
+        Pass the existing ``record_id`` to revise a draft in place.  Pass
+        ``supersedes_record_id`` to reject a stale pending draft atomically.
+        """
+        return gateway.write_pending_record(
+            record,
+            paper_text,
+            paper,
+            reviewer,
+            record_id=record_id,
+            supersedes_record_id=supersedes_record_id,
+        )
 
     @server.tool
     def read_pending_records(limit: int = 20, paper_id: str | None = None) -> dict[str, Any]:
@@ -196,9 +242,23 @@ def build_server(gateway: DatabaseGateway) -> Any:
 
     @server.tool
     def submit_review_verdict(record_id: str, verdict: str, reviewer: str,
-                              notes: str = "", paper_text: Any = None) -> dict[str, Any]:
-        """Submit a human verdict; quote/S_rev gates are enforced and audited."""
-        return gateway.submit_review_verdict(record_id, verdict, reviewer, notes, paper_text)
+                              notes: str = "", paper_text: Any = None,
+                              round_number: int | None = None,
+                              max_rounds: int = 3) -> dict[str, Any]:
+        """Submit a human verdict; quote/S_rev gates are enforced and audited.
+
+        Before ``max_rounds`` a failed ``verified`` gate leaves the record
+        ``pending`` with ``needs_retry=True``; the final round rejects it.
+        """
+        return gateway.submit_review_verdict(
+            record_id,
+            verdict,
+            reviewer,
+            notes,
+            paper_text,
+            round_number=round_number,
+            max_rounds=max_rounds,
+        )
 
     @server.tool
     def list_paper_summary(limit: int = 50) -> dict[str, Any]:
