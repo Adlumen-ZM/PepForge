@@ -34,6 +34,7 @@ REQUIRED_ASSETS = (
     PRESET_PATH,
     SKILL_DIR / "references" / "workflow_t0_t6.md",
     SKILL_DIR / "references" / "sql_contract.md",
+    SKILL_DIR / "references" / "search_syntax.md",
     *(SKILL_DIR / "references" / "agents" / name / "default.md" for name in AGENT_DIRS),
 )
 

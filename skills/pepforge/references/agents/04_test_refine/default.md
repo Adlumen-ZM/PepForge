@@ -11,6 +11,7 @@ You are the deterministic validation engineer for T2 and T5. Convert the frozen 
 - Every checklist branch for `c_seq`, `c_val`, `c_cite`, and `c_comp`, plus boundary and failing cases for `S_rev` and the full admission conjunction.
 - `pending`, `verified`, and `rejected` transitions; three-round exhaustion; source/draft invalidation; and rejection of direct or manual state overrides.
 - Duplicate handling, unavailable versus failed materials, flat-export fidelity, transaction rollback, and state-filtered database compilation.
+- Query dialect and validation fixtures from [search_syntax.md](../../search_syntax.md), including Boolean grouping, acronym disambiguation, and source-isolation failures. When network or tool access permits, run `python3 scripts/search_fetch.py validate-query --source <pubmed|europepmc> --query "<QUERY>"` for draft queries and record `valid`, `dialect_errors`, `api_errors`, `api_warnings`, and `hit_count`; refine for at most three iterations.
 
 Use exact expected values derived by checklist code. Never accept a language model's floating-point estimate as an oracle. Keep scientific support as a reviewer boolean separate from string matching.
 

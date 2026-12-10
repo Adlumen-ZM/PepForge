@@ -5,7 +5,7 @@ description: Curate general peptide literature into provenance-linked, reviewabl
 
 # PepForge
 
-Read [workflow_t0_t6.md](references/workflow_t0_t6.md) before starting. Use [sql_contract.md](references/sql_contract.md) for every review or admission decision. The host conversation is the Guide and coordinator; agents never silently replace user decisions.
+Read [workflow_t0_t6.md](references/workflow_t0_t6.md) before starting. Use [sql_contract.md](references/sql_contract.md) for every review or admission decision. Use [search_syntax.md](references/search_syntax.md) for source-specific query dialects. The host conversation is the Guide and coordinator; agents never silently replace user decisions.
 
 Select atomic fields from [menu_catalog.yaml](menus/menu_catalog.yaml), normally through [general_peptide_v1.yaml](menus/presets/general_peptide_v1.yaml). Benchmark controls, answer keys, and study-specific policy overlays stay outside this core skill and outside extraction and review contexts.
 
@@ -31,7 +31,7 @@ Agent 1 decomposes the question into entities, interventions, comparisons, outco
 
 Run the tracks independently, then reconcile them before retrieval:
 
-- **Evidence track:** Agent 2 (`02_search_screen`) designs a high-recall search strategy and the two-stage screening plan. It writes exact queries, source coverage, deduplication keys, and screening reason codes.
+- **Evidence track:** Agent 2 (`02_search_screen`) designs a high-recall search strategy and the two-stage screening plan. It writes exact queries, source coverage, deduplication keys, and screening reason codes, and validates each draft with `scripts/search_fetch.py validate-query` when network access permits (at most three iterations).
 - **Data track:** Agents 3 and 4 (`03_schema_menu`, `04_test_refine`) select menu fields, define conditional requirements, generate the record contract, and specify deterministic validation and review fixtures.
 
 The Guide freezes `contract.json`, including eligibility criteria, selected fields, applicability rules, missingness policy, and the review contract version.

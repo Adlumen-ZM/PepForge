@@ -24,6 +24,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "skills" / "pepforge" / "scripts"
@@ -706,6 +707,479 @@ class CacheAndSnapshotTests(unittest.TestCase):
         identity = search_fetch.bioc_identity(bioc)
         self.assertEqual(identity["pmid"], "12345678")
         self.assertEqual(identity["doi"], "10.1000/test")
+
+
+class QueryValidationTests(unittest.TestCase):
+    @staticmethod
+    def _fetcher(handler):
+        class RecordingFetcher:
+            def __init__(self):
+                self.calls = []
+
+            def fetch_json(self, url, *, params=None, use_cache=True):
+                recorded = {
+                    "url": url,
+                    "params": dict(params or {}),
+                    "use_cache": use_cache,
+                }
+                self.calls.append(recorded)
+                return handler(url, dict(params or {}), len(self.calls))
+
+        return RecordingFetcher()
+
+    def test_pubmed_dialect_accepts_documented_tags(self):
+        query = (
+            '("LL-37"[tiab] OR "cathelicidin"[tiab] OR "antimicrobial peptide"[tiab]) '
+            'AND ("biofilm"[tiab] OR "membrane permeabilization"[tiab:~5]) '
+            "AND 2020/01/01:2025/12/31[dp] AND English[la] AND \"Review\"[pt] "
+            'AND "pmc open access"[filter] AND hasabstract[text] '
+            "AND (peptide[MeSH Terms] OR peptide[MeSH:NoExp] OR peptide[tw] "
+            "OR peptide[title/abstract] OR peptide[TIAB])"
+        )
+        result = search_fetch.check_query_dialect(query, "pubmed")
+        self.assertTrue(result["dialect_valid"], result["dialect_errors"])
+        self.assertEqual(result["source"], "ncbi")
+        self.assertEqual(result["dialect_errors"], [])
+        self.assertEqual(result["structural_errors"], [])
+
+    def test_europepmc_dialect_accepts_documented_fields_and_ranges(self):
+        query = (
+            '(TITLE:"LL-37" OR ABSTRACT:"LL-37") '
+            "AND PUB_YEAR:[2020 TO 2025] "
+            "AND FIRST_PDATE:[2020-01-01 TO 2025-12-31] "
+            'AND AUTH:"Smith J" AND JOURNAL:"Peptide Science" '
+            'AND PUB_TYPE:"Review" AND LANG:en AND OPEN_ACCESS:y AND HAS_FT:y '
+            "AND (EXT_ID:12345678 AND SRC:MED)"
+        )
+        result = search_fetch.check_query_dialect(query, "epmc")
+        self.assertTrue(result["dialect_valid"], result["dialect_errors"])
+        self.assertEqual(result["source"], "europepmc")
+        self.assertTrue(
+            search_fetch.check_query_dialect("PUB_YEAR:2024", "europepmc")["dialect_valid"]
+        )
+        self.assertTrue(
+            search_fetch.check_query_dialect("EXT_ID:12345678 AND SRC:MED", "europepmc")[
+                "dialect_valid"
+            ]
+        )
+
+    def test_bogus_pubmed_tag_is_a_dialect_error(self):
+        result = search_fetch.check_query_dialect(
+            '("AMP"[tiab] OR "AMP"[bogustag])', "pubmed"
+        )
+        self.assertFalse(result["dialect_valid"])
+        self.assertIn("Invalid PubMed field tag [bogustag]", result["dialect_errors"])
+        self.assertIn("invalid_pubmed_tag", result["error_codes"])
+
+    def test_cross_dialect_leaks_are_rejected_in_both_directions(self):
+        pubmed = search_fetch.check_query_dialect(
+            'TITLE:"LL-37" AND PUB_YEAR:2024 AND ("AMP"[tiab] OR "CPP"[tiab])',
+            "pubmed",
+        )
+        self.assertFalse(pubmed["dialect_valid"])
+        self.assertTrue(
+            any("Europe PMC field prefix 'TITLE:'" in error for error in pubmed["dialect_errors"])
+        )
+        self.assertTrue(
+            any("Europe PMC field prefix 'PUB_YEAR:'" in error for error in pubmed["dialect_errors"])
+        )
+
+        pubmed_range = search_fetch.check_query_dialect(
+            'PUB_YEAR:[2020 TO 2025] AND "AMP"[tiab]', "pubmed"
+        )
+        self.assertFalse(pubmed_range["dialect_valid"])
+        self.assertTrue(
+            any("date-range bracket" in error for error in pubmed_range["dialect_errors"])
+        )
+
+        epmc_tag = search_fetch.check_query_dialect('"Review"[pt]', "europepmc")
+        self.assertFalse(epmc_tag["dialect_valid"])
+        self.assertTrue(
+            any(
+                "quoted field syntax" in error and "[pt]" in error
+                for error in epmc_tag["dialect_errors"]
+            )
+        )
+
+        epmc_tiab = search_fetch.check_query_dialect(
+            '("AMP"[tiab] OR "CPP"[tiab]) AND OPEN_ACCESS:y', "europepmc"
+        )
+        self.assertFalse(epmc_tiab["dialect_valid"])
+        self.assertIn("cross_dialect_quoted_tag", epmc_tiab["error_codes"])
+        self.assertTrue(
+            any("[tiab]" in error for error in epmc_tiab["dialect_errors"])
+        )
+
+        epmc_unquoted_tiab = search_fetch.check_query_dialect(
+            "(AMP[tiab] OR CPP[tiab]) AND OPEN_ACCESS:y", "europepmc"
+        )
+        self.assertFalse(epmc_unquoted_tiab["dialect_valid"])
+        self.assertIn("cross_dialect_tag", epmc_unquoted_tiab["error_codes"])
+        self.assertTrue(
+            any("PubMed field tag [tiab]" in error for error in epmc_unquoted_tiab["dialect_errors"])
+        )
+
+    def test_structural_and_boolean_diagnostics(self):
+        missing_paren = search_fetch.check_query_dialect(
+            '("AMP"[tiab] OR "CPP"[tiab]', "pubmed"
+        )
+        self.assertFalse(missing_paren["dialect_valid"])
+        self.assertIn("unbalanced_parens", missing_paren["structural_errors"])
+        self.assertTrue(
+            any("Unbalanced parentheses" in error for error in missing_paren["dialect_errors"])
+        )
+
+        unexpected_close = search_fetch.check_query_dialect('"AMP"[tiab])', "pubmed")
+        self.assertIn("unbalanced_parens", unexpected_close["structural_errors"])
+
+        missing_quote = search_fetch.check_query_dialect('"AMP[tiab]', "europepmc")
+        self.assertIn("unbalanced_quotes", missing_quote["structural_errors"])
+        self.assertTrue(
+            any("Unbalanced double quotes" in error for error in missing_quote["dialect_errors"])
+        )
+
+        empty = search_fetch.check_query_dialect("   ", "pubmed")
+        self.assertFalse(empty["dialect_valid"])
+        self.assertIn("empty", empty["structural_errors"])
+        self.assertIn("Query must be a non-empty string", empty["dialect_errors"])
+
+        pubmed_boolean = search_fetch.check_query_dialect(
+            '("AMP"[tiab] and "CPP"[tiab]) or "RGD"[tiab]', "pubmed"
+        )
+        self.assertFalse(pubmed_boolean["dialect_valid"])
+        self.assertEqual(
+            len(
+                [
+                    error
+                    for error in pubmed_boolean["dialect_errors"]
+                    if "Lowercase Boolean operator" in error
+                ]
+            ),
+            2,
+        )
+
+        epmc_boolean = search_fetch.check_query_dialect(
+            '(TITLE:"AMP" and ABSTRACT:"CPP") or TITLE:"RGD"', "europepmc"
+        )
+        self.assertFalse(epmc_boolean["dialect_valid"])
+        self.assertTrue(
+            any(
+                "Lowercase Boolean operator" in error
+                for error in epmc_boolean["dialect_errors"]
+            )
+        )
+
+        quoted_boolean = search_fetch.check_query_dialect(
+            '("and or not to"[tiab] AND "AMP"[tiab])', "pubmed"
+        )
+        self.assertTrue(quoted_boolean["dialect_valid"], quoted_boolean["dialect_errors"])
+
+    def test_validate_query_pubmed_reports_zero_hits_without_syntax_failure(self):
+        def handler(url, params, call_number):
+            self.assertIn("/esearch.fcgi", url)
+            self.assertEqual(params["db"], "pubmed")
+            self.assertEqual(params["retmax"], 5)
+            return {
+                "esearchresult": {
+                    "count": "0",
+                    "querytranslation": '"AMP"[tiab]',
+                    "outputmessages": [{"type": "warning", "msg": "No items found."}],
+                }
+            }
+
+        fetcher = self._fetcher(handler)
+        result = search_fetch.validate_query(
+            '"AMP"[tiab]', source="pubmed", fetcher=fetcher
+        )
+        self.assertTrue(result["valid"], result)
+        self.assertTrue(result["api_syntax_valid"])
+        self.assertEqual(result["hit_count"], 0)
+        self.assertEqual(result["query_translation"], '"AMP"[tiab]')
+        self.assertTrue(
+            any("No items found." in warning for warning in result["api_warnings"])
+        )
+        self.assertEqual(len(fetcher.calls), 1)
+
+    def test_validate_query_pubmed_hard_api_errors_are_invalid(self):
+        cases = [
+            (
+                {"esearchresult": {"ERROR": "Invalid field value", "count": "0"}},
+                "Invalid field value",
+            ),
+            (
+                {
+                    "esearchresult": {
+                        "count": "2",
+                        "errorlist": {"fieldsnotfound": ["bogustag"]},
+                    }
+                },
+                "bogustag",
+            ),
+            (
+                {
+                    "esearchresult": {
+                        "count": "2",
+                        "outputmessages": [
+                            {"type": "error", "msg": "Syntax error in query"}
+                        ],
+                    }
+                },
+                "Syntax error in query",
+            ),
+        ]
+        for payload, expected in cases:
+            with self.subTest(expected=expected):
+                fetcher = self._fetcher(lambda url, params, call_number, value=payload: value)
+                result = search_fetch.validate_query(
+                    '("AMP"[tiab] OR "CPP"[tiab])', source="ncbi", fetcher=fetcher
+                )
+                self.assertFalse(result["valid"])
+                self.assertFalse(result["api_syntax_valid"])
+                self.assertTrue(
+                    any(expected in error for error in result["api_errors"]),
+                    result["api_errors"],
+                )
+
+    def test_validate_query_pubmed_phrase_warnings_remain_valid(self):
+        def handler(url, params, call_number):
+            return {
+                "esearchresult": {
+                    "count": "4",
+                    "querytranslation": "amp[tiab]",
+                    "errorlist": {
+                        "phrasesnotfound": ["rare phrase"],
+                        "quotedphrasesnotfound": ["exact phrase"],
+                    },
+                    "outputmessages": [
+                        {"type": "warning", "msg": "Quoted phrase not found."}
+                    ],
+                }
+            }
+
+        result = search_fetch.validate_query(
+            '("AMP"[tiab] OR "CPP"[tiab])', source="pubmed", fetcher=self._fetcher(handler)
+        )
+        self.assertTrue(result["valid"], result)
+        self.assertTrue(result["api_syntax_valid"])
+        self.assertEqual(result["hit_count"], 4)
+        warnings = " ".join(result["api_warnings"])
+        self.assertIn("phrasesnotfound", warnings)
+        self.assertIn("quotedphrasesnotfound", warnings)
+        self.assertIn("outputmessages", warnings)
+
+    def test_validate_query_europepmc_accepts_200_and_wraps_src_med(self):
+        def handler(url, params, call_number):
+            self.assertEqual(url, search_fetch.EUROPEPMC_SEARCH_URL)
+            self.assertEqual(params["format"], "json")
+            self.assertEqual(params["resultType"], "lite")
+            self.assertEqual(params["pageSize"], 5)
+            return {"hitCount": 42, "resultList": {"result": []}}
+
+        fetcher = self._fetcher(handler)
+        result = search_fetch.validate_query(
+            '(TITLE:"AMP" OR ABSTRACT:"AMP")',
+            source="epmc",
+            wrap_src_med=True,
+            fetcher=fetcher,
+        )
+        self.assertTrue(result["valid"], result)
+        self.assertTrue(result["api_syntax_valid"])
+        self.assertEqual(result["hit_count"], 42)
+        self.assertEqual(
+            fetcher.calls[0]["params"]["query"],
+            'SRC:MED AND ((TITLE:"AMP" OR ABSTRACT:"AMP"))',
+        )
+
+    def test_validate_query_europepmc_http_timeout_and_error_payloads_are_clean(self):
+        def http_error(url, params, call_number):
+            raise search_fetch.FetchError(
+                "HTTP 400 for Europe PMC", url=url, status=400
+            )
+
+        result = search_fetch.validate_query(
+            'TITLE:"AMP"', source="europepmc", fetcher=self._fetcher(http_error)
+        )
+        self.assertFalse(result["valid"])
+        self.assertTrue(result["api_requested"])
+        self.assertFalse(result["api_syntax_valid"])
+        self.assertTrue(any("HTTP 400" in error for error in result["api_errors"]))
+
+        def timeout(url, params, call_number):
+            raise TimeoutError("request timed out")
+
+        timed_out = search_fetch.validate_query(
+            'TITLE:"AMP"', source="europepmc", fetcher=self._fetcher(timeout)
+        )
+        self.assertFalse(timed_out["valid"])
+        self.assertTrue(any("timed out" in error for error in timed_out["api_errors"]))
+
+        for payload in (
+            {"errCode": "400", "errMsg": "Invalid query", "hitCount": 0},
+            {"hitCount": "42"},
+        ):
+            with self.subTest(payload=payload):
+                fetcher = self._fetcher(lambda url, params, call_number, value=payload: value)
+                invalid = search_fetch.validate_query(
+                    'TITLE:"AMP"', source="europepmc", fetcher=fetcher
+                )
+                self.assertFalse(invalid["valid"])
+                self.assertFalse(invalid["api_syntax_valid"])
+                self.assertTrue(invalid["api_errors"])
+
+    def test_validate_query_seed_and_trap_intersections_for_pubmed(self):
+        def handler(url, params, call_number):
+            term = params["term"]
+            if "[uid]" not in term:
+                return {"esearchresult": {"count": "200", "querytranslation": "amp"}}
+            if "111[uid]" in term:
+                return {"esearchresult": {"count": "2", "idlist": ["111", "222"]}}
+            if "444[uid]" in term:
+                return {"esearchresult": {"count": "1", "idlist": ["444"]}}
+            raise AssertionError(term)
+
+        fetcher = self._fetcher(handler)
+        result = search_fetch.validate_query(
+            '("AMP"[tiab] OR "antimicrobial peptide"[tiab])',
+            source="pubmed",
+            seed_pmids=["111", "222", "333"],
+            trap_pmids=["444", "555"],
+            fetcher=fetcher,
+        )
+        self.assertTrue(result["valid"], result)
+        self.assertEqual(result["seed_total"], 3)
+        self.assertEqual(result["seed_hits"], 2)
+        self.assertAlmostEqual(result["seed_recall"], 2 / 3)
+        self.assertEqual(result["trap_total"], 2)
+        self.assertEqual(result["trap_hits"], 1)
+        self.assertAlmostEqual(result["trap_exclusion_rate"], 0.5)
+        self.assertEqual(len(fetcher.calls), 3)
+
+        seed_call = next(
+            call for call in fetcher.calls if "111[uid]" in call["params"]["term"]
+        )
+        self.assertIn(
+            "(111[uid] OR 222[uid] OR 333[uid])", seed_call["params"]["term"]
+        )
+        self.assertEqual(seed_call["params"]["retmax"], 3)
+        trap_call = next(
+            call for call in fetcher.calls if "444[uid]" in call["params"]["term"]
+        )
+        self.assertEqual(trap_call["params"]["retmax"], 2)
+
+    def test_validate_query_seed_and_trap_intersections_for_europepmc(self):
+        def handler(url, params, call_number):
+            query = params["query"]
+            if "EXT_ID:" not in query:
+                return {"hitCount": 50, "resultList": {"result": []}}
+            if "EXT_ID:111" in query:
+                return {
+                    "hitCount": 2,
+                    "resultList": {"result": [{"pmid": "111"}, {"pmid": "222"}]},
+                }
+            if "EXT_ID:444" in query:
+                return {"hitCount": 0, "resultList": {"result": []}}
+            raise AssertionError(query)
+
+        fetcher = self._fetcher(handler)
+        result = search_fetch.validate_query(
+            'TITLE:"AMP"',
+            source="europepmc",
+            seed_pmids=["111", "222", "333"],
+            trap_pmids=["444", "555"],
+            fetcher=fetcher,
+        )
+        self.assertTrue(result["valid"], result)
+        self.assertEqual(result["seed_hits"], 2)
+        self.assertAlmostEqual(result["seed_recall"], 2 / 3)
+        self.assertEqual(result["trap_hits"], 0)
+        self.assertAlmostEqual(result["trap_exclusion_rate"], 1.0)
+        seed_call = next(
+            call for call in fetcher.calls if "EXT_ID:111" in call["params"]["query"]
+        )
+        self.assertIn("EXT_ID:111 OR EXT_ID:222 OR EXT_ID:333", seed_call["params"]["query"])
+        self.assertIn("AND SRC:MED", seed_call["params"]["query"])
+        self.assertEqual(seed_call["params"]["pageSize"], 25)
+
+    def test_validate_query_skips_http_for_structural_errors_unless_forced(self):
+        fetcher = self._fetcher(
+            lambda url, params, call_number: self.fail("HTTP must not be called")
+        )
+        result = search_fetch.validate_query(
+            '("AMP"[tiab]', source="pubmed", fetcher=fetcher
+        )
+        self.assertFalse(result["valid"])
+        self.assertFalse(result["api_requested"])
+        self.assertEqual(fetcher.calls, [])
+        self.assertTrue(
+            any("No API request sent" in error for error in result["api_errors"])
+        )
+
+        forced = self._fetcher(
+            lambda url, params, call_number: {"esearchresult": {"count": "0"}}
+        )
+        forced_result = search_fetch.validate_query(
+            '("AMP"[tiab]', source="pubmed", force_api=True, fetcher=forced
+        )
+        self.assertTrue(forced_result["api_requested"])
+        self.assertEqual(len(forced.calls), 1)
+        self.assertFalse(forced_result["dialect_valid"])
+        self.assertFalse(forced_result["valid"])
+
+    def test_validate_query_cli_returns_zero_for_invalid_query(self):
+        stream = StringIO()
+        with redirect_stdout(stream):
+            code = search_fetch.main(
+                [
+                    "validate-query",
+                    "--source",
+                    "pubmed",
+                    "--query",
+                    '("AMP"[tiab]',
+                ]
+            )
+        self.assertEqual(code, 0)
+        payload = json.loads(stream.getvalue())
+        self.assertFalse(payload["valid"])
+        self.assertFalse(payload["api_requested"])
+        self.assertTrue(
+            any("Unbalanced parentheses" in error for error in payload["dialect_errors"])
+        )
+
+    def test_validate_query_cli_forwards_flags_and_writes_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output_path = Path(temporary) / "validation.json"
+            expected = {"valid": False, "source": "ncbi"}
+            with mock.patch.object(
+                search_fetch, "validate_query", return_value=expected
+            ) as patched:
+                stream = StringIO()
+                with redirect_stdout(stream):
+                    code = search_fetch.main(
+                        [
+                            "validate-query",
+                            "--source",
+                            "pubmed",
+                            "--query",
+                            "AMP",
+                            "--wrap-src-med",
+                            "--seed-pmids",
+                            "11,22",
+                            "--trap-pmids",
+                            "33",
+                            "--force-api",
+                            "--output",
+                            str(output_path),
+                        ]
+                    )
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(stream.getvalue()), expected)
+            self.assertEqual(json.loads(output_path.read_text(encoding="utf-8")), expected)
+            kwargs = patched.call_args.kwargs
+            self.assertEqual(kwargs["source"], "pubmed")
+            self.assertTrue(kwargs["wrap_src_med"])
+            self.assertTrue(kwargs["force_api"])
+            self.assertEqual(kwargs["seed_pmids"], ["11", "22"])
+            self.assertEqual(kwargs["trap_pmids"], ["33"])
 
 
 class CurationGatewayTests(unittest.TestCase):

@@ -88,6 +88,7 @@ SOURCE_ALIASES = {
     "crossref": "crossref",
 }
 SEARCH_SOURCES = ("europepmc", "ncbi", "openalex", "crossref")
+VALIDATE_QUERY_SOURCES = ("pubmed", "ncbi", "europepmc", "epmc")
 RETRYABLE_STATUSES = frozenset({408, 425, 429, 500, 502, 503, 504})
 _TAG_RE = re.compile(r"<[^>]{1,300}>")
 
@@ -633,10 +634,12 @@ def search_europepmc(
 
 def _ncbi_common(fetcher: Fetcher) -> dict[str, str]:
     params = {"tool": "pepforge"}
-    if fetcher.email:
-        params["email"] = fetcher.email
-    if fetcher.api_key:
-        params["api_key"] = fetcher.api_key
+    email = getattr(fetcher, "email", None)
+    api_key = getattr(fetcher, "api_key", None)
+    if isinstance(email, str) and email:
+        params["email"] = email
+    if isinstance(api_key, str) and api_key:
+        params["api_key"] = api_key
     return params
 
 
@@ -971,6 +974,619 @@ def search(
         write_json(snapshot_path, payload)
         payload["snapshot"] = str(snapshot_path.resolve())
     return payload
+
+
+# ---------------------------------------------------------------------------
+# Query dialect and API validation
+# ---------------------------------------------------------------------------
+
+
+PUBMED_VALID_FIELD_TAGS = frozenset(
+    {
+        "tiab",
+        "ti",
+        "ab",
+        "tw",
+        "mh",
+        "mesh",
+        "mesh terms",
+        "mesh:noexp",
+        "mh:noexp",
+        "majr",
+        "sh",
+        "pt",
+        "publication type",
+        "dp",
+        "pdat",
+        "edat",
+        "crdt",
+        "la",
+        "au",
+        "fau",
+        "ta",
+        "all",
+        "all fields",
+        "filter",
+        "sb",
+        "uid",
+        "pmid",
+        "pmc",
+        "text",
+        "nm",
+        "si",
+        "ad",
+        "affil",
+        "doi",
+        "aid",
+        "ot",
+        "title/abstract",
+    }
+)
+EPMC_FIELD_PREFIXES = (
+    "TITLE",
+    "ABSTRACT",
+    "AUTH",
+    "JOURNAL",
+    "PUB_YEAR",
+    "FIRST_PDATE",
+    "PUB_TYPE",
+    "SRC",
+    "OPEN_ACCESS",
+    "HAS_FT",
+    "EXT_ID",
+    "DOI",
+    "LANG",
+    "KW",
+    "FULL_TEXT",
+)
+PUBMED_PROXIMITY_TAG_RE = re.compile(r"^tiab\s*:\s*~\s*\d+$")
+EPMC_DATE_RANGE_RE = re.compile(
+    r"^\s*\d{4}(?:[-/]\d{1,2}[-/]\d{1,2})?\s+TO\s+\d{4}(?:[-/]\d{1,2}[-/]\d{1,2})?\s*$"
+)
+LOWERCASE_BOOLEAN_RE = re.compile(r"\b(and|or|not|to)\b")
+EPMC_PREFIX_RE = re.compile(
+    r"\b(%s)\s*:" % "|".join(re.escape(prefix) for prefix in EPMC_FIELD_PREFIXES),
+    re.IGNORECASE,
+)
+PUBMED_SYNTAX_MESSAGE_RE = re.compile(
+    r"(?i)(?:\b(?:syntax|parse|query|search)\s+error\b"
+    r"|\binvalid\b|\bunrecognized\b|\bunknown\s+(?:field|tag)\b"
+    r"|\bnot\s+a\s+valid\b|\bmalformed\b)"
+)
+STRUCTURAL_DIALECT_ERRORS = frozenset({"empty", "unbalanced_quotes", "unbalanced_parens"})
+
+
+def _mask_quoted_text(query: str) -> tuple[str, bool]:
+    """Replace quoted spans with spaces and report whether quotes are balanced.
+
+    Escaped quotes (``\\\"``) are treated as literal characters, not delimiters.
+    The returned string keeps all original character offsets.
+    """
+    characters = list(query)
+    in_quote = False
+    index = 0
+    while index < len(query):
+        character = query[index]
+        if character == "\\" and index + 1 < len(query) and query[index + 1] == '"':
+            characters[index] = " "
+            characters[index + 1] = " "
+            index += 2
+            continue
+        if character == '"':
+            characters[index] = " "
+            in_quote = not in_quote
+        elif in_quote:
+            characters[index] = " "
+        index += 1
+    return "".join(characters), not in_quote
+
+
+def _parenthesis_error(masked_query: str) -> str | None:
+    depth = 0
+    for index, character in enumerate(masked_query):
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+            if depth < 0:
+                return "Unbalanced parentheses: unexpected ')' at position %d" % (index + 1)
+    if depth:
+        return "Unbalanced parentheses: %d unclosed '('" % depth
+    return None
+
+
+def _is_valid_pubmed_tag(content: str) -> bool:
+    tag = re.sub(r"\s+", " ", content.strip()).lower()
+    return tag in PUBMED_VALID_FIELD_TAGS or bool(PUBMED_PROXIMITY_TAG_RE.fullmatch(tag))
+
+
+def check_query_dialect(query: str, source: str) -> dict[str, Any]:
+    """Check source-specific dialect structure without sending an HTTP request."""
+    raw_source = str(source or "").strip().lower()
+    canonical_source = SOURCE_ALIASES.get(raw_source, raw_source)
+    query_text = query if isinstance(query, str) else ""
+    errors: list[str] = []
+    warnings: list[str] = []
+    error_codes: list[str] = []
+    structural_errors: list[str] = []
+
+    def add_error(code: str, message: str, *, structural: bool = False) -> None:
+        error_codes.append(code)
+        errors.append(message)
+        if structural and code not in structural_errors:
+            structural_errors.append(code)
+
+    empty = not isinstance(query, str) or not query.strip()
+    if empty:
+        add_error("empty", "Query must be a non-empty string", structural=True)
+
+    masked_query, quotes_balanced = _mask_quoted_text(query_text)
+    if not quotes_balanced:
+        add_error(
+            "unbalanced_quotes",
+            "Unbalanced double quotes: an opening quote has no closing quote",
+            structural=True,
+        )
+
+    parenthesis_error = _parenthesis_error(masked_query)
+    if parenthesis_error:
+        add_error("unbalanced_parens", parenthesis_error, structural=True)
+
+    if masked_query.count("[") != masked_query.count("]"):
+        add_error("unbalanced_brackets", "Unbalanced square brackets in query")
+
+    lowercase_operators: list[dict[str, Any]] = []
+    for match in LOWERCASE_BOOLEAN_RE.finditer(masked_query):
+        operator = match.group(1)
+        lowercase_operators.append({"operator": operator, "position": match.start() + 1})
+        add_error(
+            "lowercase_boolean",
+            "Lowercase Boolean operator '%s' at position %d: use uppercase '%s'"
+            % (operator, match.start() + 1, operator.upper()),
+        )
+
+    if canonical_source not in {"ncbi", "europepmc"}:
+        add_error(
+            "unsupported_source",
+            "Unsupported source '%s': expected pubmed/ncbi or europepmc/epmc" % (source,),
+        )
+    elif canonical_source == "ncbi":
+        for match in EPMC_PREFIX_RE.finditer(masked_query):
+            add_error(
+                "cross_dialect_prefix",
+                "Europe PMC field prefix '%s:' is not valid in PubMed queries"
+                % match.group(1).upper(),
+            )
+        for match in re.finditer(r"\[([^\[\]]*)\]", masked_query):
+            content = match.group(1).strip()
+            if EPMC_DATE_RANGE_RE.fullmatch(content):
+                add_error(
+                    "cross_dialect_date_range",
+                    "Europe PMC date-range bracket '[%s]' is not valid in PubMed queries; "
+                    "use YYYY:YYYY[dp]" % content,
+                )
+            elif not _is_valid_pubmed_tag(content):
+                add_error("invalid_pubmed_tag", "Invalid PubMed field tag [%s]" % content)
+    else:
+        for match in re.finditer(r"\[([^\[\]]*)\]", masked_query):
+            content = match.group(1).strip()
+            if EPMC_DATE_RANGE_RE.fullmatch(content):
+                continue
+            quoted_match = re.search(r'"[^"]*"\s*$', query_text[: match.start()])
+            if quoted_match:
+                add_error(
+                    "cross_dialect_quoted_tag",
+                    "PubMed quoted field syntax %s[%s] is not valid in Europe PMC queries"
+                    % (quoted_match.group(0).strip(), content),
+                )
+            else:
+                add_error(
+                    "cross_dialect_tag",
+                    "PubMed field tag [%s] is not valid in Europe PMC queries" % content,
+                )
+
+    return {
+        "query": query,
+        "source": canonical_source,
+        "dialect_valid": not errors,
+        "dialect_errors": errors,
+        "dialect_warnings": warnings,
+        "error_codes": error_codes,
+        "structural_errors": structural_errors,
+        "checks": {
+            "empty": empty,
+            "unbalanced_quotes": not quotes_balanced,
+            "unbalanced_parens": bool(parenthesis_error),
+            "unbalanced_brackets": masked_query.count("[") != masked_query.count("]"),
+            "lowercase_boolean_operators": lowercase_operators,
+        },
+    }
+
+
+def _coerce_string_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, Mapping):
+        flattened: list[str] = []
+        for key in sorted(value):
+            flattened.extend(_coerce_string_list(value[key]))
+        return flattened
+    if isinstance(value, (list, tuple, set)):
+        flattened = []
+        for item in value:
+            flattened.extend(_coerce_string_list(item))
+        return flattened
+    return [str(value)]
+
+
+def _output_message_parts(item: Any) -> tuple[str, str]:
+    if isinstance(item, Mapping):
+        message = item.get("msg")
+        if message is None:
+            message = item.get("message")
+        if message is None:
+            message = json.dumps(item, ensure_ascii=False, sort_keys=True, default=str)
+        kind = item.get("type") or item.get("severity") or ""
+        return str(kind), str(message)
+    return "", str(item)
+
+
+def _is_syntax_output_message(kind: str, message: str) -> bool:
+    if kind.strip().lower() in {"error", "fatal"}:
+        return True
+    return bool(PUBMED_SYNTAX_MESSAGE_RE.search(message))
+
+
+def _evaluate_ncbi_search(payload: Any) -> dict[str, Any]:
+    outcome: dict[str, Any] = {
+        "hit_count": None,
+        "query_translation": None,
+        "error_text": None,
+        "error_list": {},
+        "warning_list": [],
+        "api_errors": [],
+        "api_warnings": [],
+        "syntax_valid": False,
+    }
+    if not isinstance(payload, Mapping):
+        outcome["api_errors"].append("NCBI esearch returned a non-object JSON payload")
+        return outcome
+    result = payload.get("esearchresult")
+    if not isinstance(result, Mapping):
+        outcome["api_errors"].append("NCBI esearch response is missing esearchresult")
+        return outcome
+
+    outcome["query_translation"] = (
+        result.get("querytranslation") or result.get("query_translation")
+    )
+    count_raw = result.get("count")
+    if count_raw is None:
+        outcome["api_errors"].append("NCBI esearch response is missing count")
+    else:
+        try:
+            outcome["hit_count"] = int(count_raw)
+        except (TypeError, ValueError):
+            outcome["api_errors"].append(
+                "NCBI esearch returned a non-integer count: %r" % (count_raw,)
+            )
+
+    error_text_raw = result.get("ERROR")
+    if error_text_raw not in (None, "", [], {}):
+        error_text = "; ".join(_coerce_string_list(error_text_raw))
+        outcome["error_text"] = error_text
+        outcome["api_errors"].append("esearch ERROR: %s" % error_text)
+
+    raw_error_list = result.get("errorlist")
+    if not isinstance(raw_error_list, Mapping):
+        raw_error_list = {}
+    outcome["error_list"] = {
+        str(key): _coerce_string_list(value) for key, value in raw_error_list.items()
+    }
+    raw_warning_list = result.get("warninglist")
+    if not isinstance(raw_warning_list, Mapping):
+        raw_warning_list = {}
+
+    for key in ("phrasesnotfound", "quotedphrasesnotfound", "phrasesignored"):
+        values = _coerce_string_list(raw_error_list.get(key))
+        values.extend(_coerce_string_list(raw_warning_list.get(key)))
+        for value in values:
+            message = "%s: %s" % (key, value)
+            outcome["warning_list"].append(message)
+            outcome["api_warnings"].append(message)
+
+    fields_not_found = _coerce_string_list(raw_error_list.get("fieldsnotfound"))
+    fields_not_found.extend(_coerce_string_list(raw_warning_list.get("fieldsnotfound")))
+    for field in fields_not_found:
+        message = "fieldsnotfound: %s" % field
+        outcome["warning_list"].append(message)
+        outcome["api_errors"].append("Unknown field: %s" % field)
+
+    output_messages = result.get("outputmessages")
+    if isinstance(output_messages, Mapping):
+        output_messages = [output_messages]
+    elif not isinstance(output_messages, (list, tuple)):
+        output_messages = [] if output_messages is None else [output_messages]
+    for item in output_messages:
+        kind, message = _output_message_parts(item)
+        label = "outputmessages[%s]: %s" % (kind, message) if kind else "outputmessages: %s" % message
+        outcome["warning_list"].append(label)
+        outcome["api_warnings"].append(label)
+        if _is_syntax_output_message(kind, message):
+            outcome["api_errors"].append("Syntax error in %s" % label)
+
+    outcome["syntax_valid"] = not outcome["api_errors"]
+    return outcome
+
+
+def _evaluate_europepmc_search(payload: Any) -> dict[str, Any]:
+    outcome: dict[str, Any] = {
+        "hit_count": None,
+        "query_translation": None,
+        "error_text": None,
+        "error_list": {},
+        "warning_list": [],
+        "api_errors": [],
+        "api_warnings": [],
+        "syntax_valid": False,
+    }
+    if not isinstance(payload, Mapping):
+        outcome["api_errors"].append("Europe PMC returned a non-object JSON payload")
+        return outcome
+
+    error_code = payload.get("errCode")
+    error_message = payload.get("errMsg")
+    if error_code not in (None, "", [], {}):
+        outcome["error_list"]["errCode"] = _coerce_string_list(error_code)
+    if error_message not in (None, "", [], {}):
+        outcome["error_list"]["errMsg"] = _coerce_string_list(error_message)
+        outcome["error_text"] = "; ".join(_coerce_string_list(error_message))
+    if error_code not in (None, "", [], {}):
+        outcome["api_errors"].append("Europe PMC errCode: %s" % error_code)
+    if error_message not in (None, "", [], {}):
+        outcome["api_errors"].append("Europe PMC errMsg: %s" % error_message)
+
+    hit_count_raw = payload.get("hitCount")
+    if isinstance(hit_count_raw, int) and not isinstance(hit_count_raw, bool):
+        outcome["hit_count"] = hit_count_raw
+    else:
+        outcome["api_errors"].append(
+            "Europe PMC response is missing an integer hitCount: %r" % (hit_count_raw,)
+        )
+
+    outcome["syntax_valid"] = not outcome["api_errors"]
+    return outcome
+
+
+def _normalize_pmid_sequence(values: Sequence[str] | None) -> list[str]:
+    if values is None:
+        return []
+    if isinstance(values, str):
+        candidates: Sequence[Any] = [values]
+    else:
+        candidates = values
+    normalized: list[str] = []
+    for value in candidates:
+        parts = re.split(r"[\s,;]+", value.strip()) if isinstance(value, str) else [value]
+        for part in parts:
+            pmid = normalize_pmid(part)
+            if pmid and pmid not in normalized:
+                normalized.append(pmid)
+    return normalized
+
+
+def _intersection_hit_count(
+    client: Fetcher,
+    query: str,
+    pmids: Sequence[str],
+    canonical_source: str,
+) -> int:
+    wanted = set(pmids)
+    if canonical_source == "ncbi":
+        clause = " OR ".join("%s[uid]" % pmid for pmid in pmids)
+        intersection = "(%s) AND (%s)" % (query, clause)
+        params = {
+            "db": "pubmed",
+            "term": intersection,
+            "retmode": "json",
+            "retmax": max(1, len(pmids)),
+        }
+        params.update(_ncbi_common(client))
+        payload = client.fetch_json(NCBI_EUTILS_URL + "/esearch.fcgi", params=params)
+        result = payload.get("esearchresult") if isinstance(payload, Mapping) else None
+        if not isinstance(result, Mapping):
+            raise FetchError("NCBI intersection response is missing esearchresult")
+        if result.get("ERROR") not in (None, "", [], {}):
+            raise FetchError("NCBI intersection ERROR: %s" % result.get("ERROR"))
+        identifiers = {
+            identifier
+            for identifier in (normalize_pmid(value) for value in result.get("idlist") or [])
+            if identifier
+        }
+        total = int(result.get("count") or 0)
+        return len(identifiers & wanted) if identifiers else min(total, len(wanted))
+
+    clause = " OR ".join("EXT_ID:%s" % pmid for pmid in pmids)
+    intersection = "(%s) AND ((%s) AND SRC:MED)" % (query, clause)
+    payload = client.fetch_json(
+        EUROPEPMC_SEARCH_URL,
+        params={
+            "query": intersection,
+            "format": "json",
+            "resultType": "lite",
+            "pageSize": max(25, len(pmids)),
+        },
+    )
+    if not isinstance(payload, Mapping):
+        raise FetchError("Europe PMC intersection returned a non-object payload")
+    if payload.get("errCode") not in (None, "", [], {}) or payload.get("errMsg") not in (
+        None,
+        "",
+        [],
+        {},
+    ):
+        raise FetchError(
+            "Europe PMC intersection error: %s"
+            % (payload.get("errMsg") or payload.get("errCode"))
+        )
+    result_list = payload.get("resultList")
+    rows = result_list.get("result") if isinstance(result_list, Mapping) else []
+    identifiers = set()
+    for row in rows or []:
+        if not isinstance(row, Mapping):
+            continue
+        identifier = normalize_pmid(row.get("pmid") or row.get("id"))
+        if identifier:
+            identifiers.add(identifier)
+    hit_count_raw = payload.get("hitCount")
+    total = hit_count_raw if isinstance(hit_count_raw, int) else 0
+    return len(identifiers & wanted) if identifiers else min(total, len(wanted))
+
+
+def validate_query(
+    query: str,
+    *,
+    source: str = "europepmc",
+    wrap_src_med: bool = False,
+    seed_pmids: Sequence[str] | None = None,
+    trap_pmids: Sequence[str] | None = None,
+    force_api: bool = False,
+    fetcher: Fetcher | None = None,
+    cache_dir: str | Path | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+    max_retries: int = 3,
+) -> dict[str, Any]:
+    """Validate a query's dialect and live source syntax without raising on rejection."""
+    dialect = check_query_dialect(query, source)
+    canonical_source = str(dialect.get("source") or "")
+    result: dict[str, Any] = {
+        "query": query if isinstance(query, str) else str(query),
+        "source": canonical_source,
+        "valid": False,
+        "dialect_valid": bool(dialect.get("dialect_valid")),
+        "dialect_errors": list(dialect.get("dialect_errors") or []),
+        "dialect_warnings": list(dialect.get("dialect_warnings") or []),
+        "api_requested": False,
+        "api_syntax_valid": False,
+        "api_errors": [],
+        "api_warnings": [],
+        "hit_count": None,
+        "query_translation": None,
+        "error_text": None,
+        "error_list": {},
+        "warning_list": [],
+    }
+
+    if canonical_source not in {"ncbi", "europepmc"}:
+        result["api_errors"].append("No API check performed: unsupported source")
+        result["valid"] = False
+        return result
+
+    blocked_structural = sorted(
+        set(dialect.get("structural_errors") or []) & STRUCTURAL_DIALECT_ERRORS
+    )
+    if blocked_structural and not force_api:
+        result["api_errors"].append(
+            "No API request sent: structural dialect errors (%s); use --force-api to override"
+            % ", ".join(blocked_structural)
+        )
+        result["valid"] = False
+        return result
+
+    client = fetcher or Fetcher(cache_dir=cache_dir, timeout=timeout, max_retries=max_retries)
+    result["api_requested"] = True
+    if canonical_source == "ncbi":
+        params = {
+            "db": "pubmed",
+            "term": query,
+            "retmode": "json",
+            "retmax": 5,
+        }
+        params.update(_ncbi_common(client))
+        try:
+            payload = client.fetch_json(NCBI_EUTILS_URL + "/esearch.fcgi", params=params)
+        except Exception as error:  # network, timeout, HTTP, or JSON failure
+            result["api_errors"].append("NCBI esearch request failed: %s" % error)
+        else:
+            outcome = _evaluate_ncbi_search(payload)
+            for key in (
+                "hit_count",
+                "query_translation",
+                "error_text",
+                "error_list",
+                "warning_list",
+                "api_errors",
+                "api_warnings",
+            ):
+                result[key] = outcome[key]
+            result["api_syntax_valid"] = bool(outcome["syntax_valid"])
+    else:
+        params = {
+            "query": ("SRC:MED AND (%s)" % query) if wrap_src_med else query,
+            "format": "json",
+            "resultType": "lite",
+            "pageSize": 5,
+        }
+        try:
+            payload = client.fetch_json(EUROPEPMC_SEARCH_URL, params=params)
+        except Exception as error:  # HTTP 4xx/timeout/JSON failure stays diagnosable
+            result["api_errors"].append("Europe PMC search request failed: %s" % error)
+        else:
+            outcome = _evaluate_europepmc_search(payload)
+            for key in (
+                "hit_count",
+                "query_translation",
+                "error_text",
+                "error_list",
+                "warning_list",
+                "api_errors",
+                "api_warnings",
+            ):
+                result[key] = outcome[key]
+            result["api_syntax_valid"] = bool(outcome["syntax_valid"])
+
+    result["valid"] = bool(result["dialect_valid"] and result["api_syntax_valid"])
+
+    seed_ids = _normalize_pmid_sequence(seed_pmids)
+    trap_ids = _normalize_pmid_sequence(trap_pmids)
+    if seed_pmids is not None or trap_pmids is not None:
+        result["seed_total"] = len(seed_ids)
+        result["seed_hits"] = None
+        result["seed_recall"] = None
+        result["trap_total"] = len(trap_ids)
+        result["trap_hits"] = None
+        result["trap_exclusion_rate"] = None
+
+    if result["api_syntax_valid"]:
+        if seed_ids:
+            try:
+                seed_hits = _intersection_hit_count(
+                    client, query, seed_ids, canonical_source
+                )
+            except Exception as error:
+                result["api_warnings"].append("Seed intersection check failed: %s" % error)
+            else:
+                result["seed_hits"] = seed_hits
+                result["seed_recall"] = seed_hits / len(seed_ids)
+        elif seed_pmids is not None:
+            result["seed_hits"] = 0
+
+        if trap_ids:
+            try:
+                trap_hits = _intersection_hit_count(
+                    client, query, trap_ids, canonical_source
+                )
+            except Exception as error:
+                result["api_warnings"].append("Trap intersection check failed: %s" % error)
+            else:
+                result["trap_hits"] = trap_hits
+                result["trap_exclusion_rate"] = 1.0 - (trap_hits / len(trap_ids))
+        elif trap_pmids is not None:
+            result["trap_hits"] = 0
+            result["trap_exclusion_rate"] = None
+
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1346,6 +1962,36 @@ def _resolve_cache_dir(value: str | None) -> str | None:
     return value or os.environ.get("PEPFORGE_CACHE_DIR")
 
 
+def _split_pmids(value: str | Sequence[str] | None) -> list[str] | None:
+    if value is None:
+        return None
+    candidates = [value] if isinstance(value, str) else value
+    items: list[str] = []
+    for candidate in candidates:
+        items.extend(
+            item for item in re.split(r"[\s,;]+", str(candidate).strip()) if item
+        )
+    return items
+
+
+def _cmd_validate_query(args: argparse.Namespace) -> int:
+    payload = validate_query(
+        args.query,
+        source=args.source,
+        wrap_src_med=args.wrap_src_med,
+        seed_pmids=_split_pmids(args.seed_pmids),
+        trap_pmids=_split_pmids(args.trap_pmids),
+        force_api=args.force_api,
+        cache_dir=_resolve_cache_dir(args.cache_dir),
+        timeout=args.timeout,
+        max_retries=args.max_retries,
+    )
+    if args.output:
+        write_json(args.output, payload)
+    print(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
+    return 0
+
+
 def _cmd_search(args: argparse.Namespace) -> int:
     payload = search(
         args.query,
@@ -1434,6 +2080,23 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_parser.add_argument("--no-fulltext", action="store_true")
     fetch_parser.add_argument("--output")
     fetch_parser.set_defaults(func=_cmd_fetch)
+
+    validate_parser = sub.add_parser(
+        "validate-query", help="check query dialect and live source syntax"
+    )
+    validate_parser.add_argument("--query", required=True)
+    validate_parser.add_argument(
+        "--source", choices=VALIDATE_QUERY_SOURCES, default="europepmc"
+    )
+    validate_parser.add_argument("--wrap-src-med", action="store_true")
+    validate_parser.add_argument("--seed-pmids", nargs="+")
+    validate_parser.add_argument("--trap-pmids", nargs="+")
+    validate_parser.add_argument("--force-api", action="store_true")
+    validate_parser.add_argument("--cache-dir")
+    validate_parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    validate_parser.add_argument("--max-retries", type=int, default=3)
+    validate_parser.add_argument("--output")
+    validate_parser.set_defaults(func=_cmd_validate_query)
     return parser
 
 
