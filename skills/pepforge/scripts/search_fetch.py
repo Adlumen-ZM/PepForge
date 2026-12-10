@@ -365,10 +365,13 @@ class Fetcher:
         else:
             configured = os.environ.get("PEPFORGE_CACHE_DIR")
             self.cache = CacheStore(configured) if configured else None
+        self.search_proxy = (os.environ.get("PEPFORGE_SEARCH_PROXY") or "").strip() or None
         self.session = None
         if _requests is not None:
             self.session = _requests.Session()
             self.session.headers.update({"User-Agent": self.user_agent})
+            if self.search_proxy:
+                self.session.proxies = {"http": self.search_proxy, "https": self.search_proxy}
 
     # -- retries ---------------------------------------------------------
     def _run(self, operation: Callable[[], Any]) -> Any:
@@ -406,9 +409,16 @@ class Fetcher:
         if headers:
             request_headers.update(headers)
         if _requests is not None:
-            response = self.session.get(
-                url, params=dict(params or {}), headers=request_headers, timeout=self.timeout
-            )
+            try:
+                response = self.session.get(
+                    url, params=dict(params or {}), headers=request_headers, timeout=self.timeout
+                )
+            except Exception as error:
+                if isinstance(error, FetchError):
+                    raise
+                raise FetchError(
+                    "network failure for %s: %s" % (url, error), url=url, retryable=True
+                ) from error
             if response.status_code >= 400:
                 raise FetchError(
                     "HTTP %s for %s" % (response.status_code, url),
@@ -417,9 +427,21 @@ class Fetcher:
                 )
             return response.content, response.headers.get("Content-Type")
         if _httpx is not None:
-            response = _httpx.get(
-                url, params=dict(params or {}), headers=request_headers, timeout=self.timeout
-            )
+            try:
+                httpx_kwargs: dict[str, Any] = {
+                    "params": dict(params or {}),
+                    "headers": request_headers,
+                    "timeout": self.timeout,
+                }
+                if self.search_proxy:
+                    httpx_kwargs["proxy"] = self.search_proxy
+                response = _httpx.get(url, **httpx_kwargs)
+            except Exception as error:
+                if isinstance(error, FetchError):
+                    raise
+                raise FetchError(
+                    "network failure for %s: %s" % (url, error), url=url, retryable=True
+                ) from error
             if response.status_code >= 400:
                 raise FetchError(
                     "HTTP %s for %s" % (response.status_code, url),
@@ -433,7 +455,15 @@ class Fetcher:
             full_url = url + separator + urllib.parse.urlencode(dict(params))
         request = urllib.request.Request(full_url, headers=request_headers)
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            opener = (
+                urllib.request.build_opener(
+                    urllib.request.ProxyHandler({"http": self.search_proxy, "https": self.search_proxy})
+                )
+                if self.search_proxy
+                else None
+            )
+            ctx = opener.open(request, timeout=self.timeout) if opener else urllib.request.urlopen(request, timeout=self.timeout)
+            with ctx as response:
                 return response.read(), response.headers.get("Content-Type")
         except urllib.error.HTTPError as error:
             raise FetchError(

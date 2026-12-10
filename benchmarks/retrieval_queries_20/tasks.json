@@ -1,0 +1,3430 @@
+{
+  "benchmark_version": "1.0.0",
+  "name": "retrieval_queries_20",
+  "description": "20 domain-diverse peptide literature retrieval tasks across 4 strata (A: acronym/boolean disambiguation, B: modification/assay precision, C: temporal/publication-type/open-access filters, D: hard trap exclusion), each with XML-audited positive seed PMIDs and negative trap PMIDs.",
+  "tasks": [
+    {
+      "id": "q01",
+      "category": "A_acronym_boolean",
+      "title": "Hydroxyapatite-binding peptides (dental / bone mineralization)",
+      "prompt": "Find experimental research articles identifying or characterizing synthetic or engineered hydroxyapatite (HAp)-binding peptides for enamel remineralization, dentin adhesion, or bone/mineral interface binding. Exclude pure clinical reviews.",
+      "seed_pmids": [
+        "34995466",
+        "37619285",
+        "39739049",
+        "30423715",
+        "34113623"
+      ],
+      "trap_pmids": [
+        "27418577",
+        "28890434",
+        "35589091",
+        "33004324"
+      ],
+      "seeds": [
+        {
+          "pmid": "34995466",
+          "year": "2022",
+          "pmc": "PMC8793143",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Understanding the Adhesion Mechanism of Hydroxyapatite-Binding Peptide."
+        },
+        {
+          "pmid": "37619285",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Biomineralization of calcium phosphates functionalized with hydroxyapatite-binding peptide."
+        },
+        {
+          "pmid": "39739049",
+          "year": "2024",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Constructing two bifunctional tooth-targeting antimicrobial peptides for caries management: an in vitro study."
+        },
+        {
+          "pmid": "30423715",
+          "year": "2019",
+          "pmc": "PMC7304662",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Self-assembling antimicrobial peptides on nanotubular titanium surfaces coated with calcium phosphate for local therapy."
+        },
+        {
+          "pmid": "34113623",
+          "year": "2021",
+          "pmc": "PMC8186416",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Chemometrics-Assisted Raman Spectroscopy Characterization of Tunable Polymer-Peptide Hybrids for Dental Tissue Repair."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "27418577",
+          "year": "2016",
+          "pmc": "PMC4981759",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Practice Guideline"
+          ],
+          "title": "Management of Adults With Hospital-acquired and Ventilator-associated Pneumonia: 2016 Clinical Practice Guidelines by the Infectious Diseases Society of America and the American Thoracic Society."
+        },
+        {
+          "pmid": "28890434",
+          "year": "2017",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Practice Guideline"
+          ],
+          "title": "International ERS/ESICM/ESCMID/ALAT guidelines for the management of hospital-acquired pneumonia and ventilator-associated pneumonia: Guidelines for the management of hospital-acquired pneumonia (HAP)/ventilator-associated pneumonia (VAP) of the European Respiratory Society (ERS), European Society of Intensive Care Medicine (ESICM), European Society of Clinical Microbiology and Infectious Diseases (ESCMID) and Asociación Latinoamericana del Tórax (ALAT)."
+        },
+        {
+          "pmid": "35589091",
+          "year": "2022",
+          "pmc": "PMC10903147",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Strategies to prevent ventilator-associated pneumonia, ventilator-associated events, and nonventilator hospital-acquired pneumonia in acute-care hospitals: 2022 Update."
+        },
+        {
+          "pmid": "33004324",
+          "year": "2020",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Hospital-acquired and ventilator-associated pneumonia: Diagnosis, management, and prevention."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"hydroxyapatite-binding peptide\"[tiab] OR \"hydroxyapatite binding peptide\"[tiab] OR \"HAp-binding peptide\"[tiab] OR (\"hydroxyapatite\"[tiab] AND (\"peptide\"[tiab] OR \"peptides\"[tiab]) AND (\"binding\"[tiab] OR \"adhesion\"[tiab] OR \"remineralization\"[tiab]))) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt]))",
+        "europepmc_query": "((TITLE:\"hydroxyapatite-binding peptide\" OR ABSTRACT:\"hydroxyapatite-binding peptide\" OR TITLE:\"hydroxyapatite binding peptide\" OR ABSTRACT:\"hydroxyapatite binding peptide\" OR (TITLE:hydroxyapatite OR ABSTRACT:hydroxyapatite) AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:binding OR ABSTRACT:binding OR TITLE:adhesion OR ABSTRACT:adhesion OR TITLE:remineralization OR ABSTRACT:remineralization))) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 450,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 465,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q02",
+      "category": "A_acronym_boolean",
+      "title": "RGD-motif integrin-binding peptides in hydrogels/scaffolds",
+      "prompt": "Find original experimental studies evaluating Arg-Gly-Asp (RGD) motif peptides covalently immobilized onto hydrogels or scaffolds to promote osteoblast or endothelial cell adhesion. Exclude reviews and meta-analyses.",
+      "seed_pmids": [
+        "37049043",
+        "37437576",
+        "32982223",
+        "26225735",
+        "40254231"
+      ],
+      "trap_pmids": [
+        "35052803",
+        "38944331",
+        "26200105",
+        "25283775"
+      ],
+      "seeds": [
+        {
+          "pmid": "37049043",
+          "year": "2023",
+          "pmc": "PMC10095789",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Design of Functional Pluronic-Based Precursors for Tailoring Hydrogel Thermoresponsiveness and Cell-Adhesive Properties."
+        },
+        {
+          "pmid": "37437576",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Encapsulating therapeutic cells in RGD-modified agarose microcapsules."
+        },
+        {
+          "pmid": "32982223",
+          "year": "2020",
+          "pmc": "PMC7495350",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "RGD- and VEGF-Mimetic Peptide Epitope-Functionalized Self-Assembling Peptide Hydrogels Promote Dentin-Pulp Complex Regeneration."
+        },
+        {
+          "pmid": "26225735",
+          "year": "2015",
+          "pmc": "PMC4762273",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "In vitro and ex vivo hemocompatibility of off-the-shelf modified poly(vinyl alcohol) vascular grafts."
+        },
+        {
+          "pmid": "40254231",
+          "year": "2025",
+          "pmc": "PMC13198861",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, U.S. Gov't, Non-P.H.S.",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "Hydrogels with multiple RGD presentations increase cell adhesion and spreading."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "35052803",
+          "year": "2022",
+          "pmc": "PMC8773350",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Local Structure Awareness-Based Retinal Microaneurysm Detection with Multi-Feature Combination."
+        },
+        {
+          "pmid": "38944331",
+          "year": "2024",
+          "pmc": "PMC11283980",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Augmenting fibronectin levels in injured adult CNS promotes axon regeneration in vivo."
+        },
+        {
+          "pmid": "26200105",
+          "year": "2016",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Blood Vessel Maturation by Disintegrin in Oxygen-Induced Retinopathy."
+        },
+        {
+          "pmid": "25283775",
+          "year": "2015",
+          "pmc": "PMC4305043",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Moniliform deformation of retinal ganglion cells by formaldehyde-based fixatives."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"RGD peptide\"[tiab] OR \"RGD peptides\"[tiab] OR \"RGD motif\"[tiab] OR (\"RGD\"[tiab] AND (\"peptide\"[tiab] OR \"peptides\"[tiab])) OR \"Arg-Gly-Asp\"[tiab] OR \"Oligopeptides\"[mh]) AND (\"peptide\"[tiab] OR \"peptides\"[tiab]) AND (\"hydrogel\"[tiab] OR \"hydrogels\"[mh] OR \"scaffold\"[tiab]) AND (\"cell adhesion\"[tiab] OR \"osteoblast\"[tiab] OR \"endothelial\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"RGD peptide\" OR ABSTRACT:\"RGD peptide\" OR TITLE:\"RGD peptides\" OR ABSTRACT:\"RGD peptides\" OR TITLE:\"RGD motif\" OR ABSTRACT:\"RGD motif\" OR ((TITLE:\"RGD\" OR ABSTRACT:\"RGD\") AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides)) OR TITLE:\"Arg-Gly-Asp\" OR ABSTRACT:\"Arg-Gly-Asp\") AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:hydrogel OR ABSTRACT:hydrogel OR TITLE:hydrogels OR ABSTRACT:hydrogels OR TITLE:scaffold OR ABSTRACT:scaffold) AND (TITLE:\"cell adhesion\" OR ABSTRACT:\"cell adhesion\" OR TITLE:osteoblast OR ABSTRACT:osteoblast OR TITLE:endothelial OR ABSTRACT:endothelial)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 460,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 389,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q03",
+      "category": "A_acronym_boolean",
+      "title": "Blood-brain barrier shuttle / penetrating peptides for brain delivery",
+      "prompt": "Find original studies designing or testing blood-brain barrier (BBB) shuttle peptides or brain-targeting cell-penetrating peptides for drug or cargo delivery across the BBB, excluding review articles.",
+      "seed_pmids": [
+        "38085066",
+        "18489712",
+        "38416873",
+        "40448955",
+        "37044193"
+      ],
+      "trap_pmids": [
+        "29173611",
+        "38576520",
+        "34317048",
+        "39546998"
+      ],
+      "seeds": [
+        {
+          "pmid": "38085066",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Brain-Penetrating Peptide Shuttles across the Blood-Brain Barrier and Extracellular-like Space."
+        },
+        {
+          "pmid": "18489712",
+          "year": "2008",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Comparative Study",
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Involvement of the low-density lipoprotein receptor-related protein in the transcytosis of the brain delivery vector angiopep-2."
+        },
+        {
+          "pmid": "38416873",
+          "year": "2024",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Angiopep-2-Functionalized Lipid Cubosomes for Blood-Brain Barrier Crossing and Glioblastoma Treatment."
+        },
+        {
+          "pmid": "40448955",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Angiopep-2 modified naringin nanoparticles for Alzheimer's disease therapy overcoming BBB."
+        },
+        {
+          "pmid": "37044193",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Angiopep-2-conjugated FeTi@Au core-shell nanoparticles for tumor targeted dual-mode magnetic resonance imaging and hyperthermic glioma therapy."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "29173611",
+          "year": "2017",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Case Reports",
+            "Journal Article"
+          ],
+          "title": "A Novel Pacing Strategy With Low and Stable Output: Pacing the Left Bundle Branch Immediately Beyond the Conduction Block."
+        },
+        {
+          "pmid": "38576520",
+          "year": "2024",
+          "pmc": "PMC10989220",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Editorial"
+          ],
+          "title": "Predictors of permanent pacemaker implantation following transcatheter aortic valve replacement-the search is still on!"
+        },
+        {
+          "pmid": "34317048",
+          "year": "2020",
+          "pmc": "PMC8312116",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Alternating QRS Morphologies and PR Intervals After Transcatheter Aortic Valve Replacement."
+        },
+        {
+          "pmid": "39546998",
+          "year": "2024",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Right bundle branch block in suspected acute coronary syndromes: Diagnostic challenges, treatment and prognosis."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"blood-brain barrier\"[tiab] OR \"Blood-Brain Barrier\"[mh] OR \"Angiopep-2\"[tiab]) AND (\"shuttle peptide\"[tiab] OR \"peptide shuttles\"[tiab] OR \"cell-penetrating peptide\"[tiab] OR \"targeting peptide\"[tiab] OR \"brain-targeting peptide\"[tiab] OR \"Angiopep-2\"[tiab] OR \"peptide\"[tiab] OR \"peptides\"[tiab]) AND (\"delivery\"[tiab] OR \"transport\"[tiab] OR \"transcytosis\"[tiab] OR \"crossing\"[tiab] OR \"permeability\"[tiab] OR \"penetration\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"blood-brain barrier\" OR ABSTRACT:\"blood-brain barrier\" OR TITLE:\"Angiopep-2\" OR ABSTRACT:\"Angiopep-2\") AND (TITLE:\"shuttle peptide\" OR ABSTRACT:\"shuttle peptide\" OR TITLE:\"peptide shuttles\" OR ABSTRACT:\"peptide shuttles\" OR TITLE:\"cell-penetrating peptide\" OR ABSTRACT:\"cell-penetrating peptide\" OR TITLE:\"Angiopep-2\" OR ABSTRACT:\"Angiopep-2\" OR TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:delivery OR ABSTRACT:delivery OR TITLE:transcytosis OR ABSTRACT:transcytosis OR TITLE:crossing OR ABSTRACT:crossing OR TITLE:penetration OR ABSTRACT:penetration)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 2415,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 1735,
+          "seed_recall": 0.8,
+          "seed_hits": 4,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q04",
+      "category": "A_acronym_boolean",
+      "title": "Collagen-binding or collagen-mimetic peptides (CMP/CBP)",
+      "prompt": "Find experimental studies using collagen-binding peptides (CBP) or collagen-mimetic peptides (CMP) for extracellular matrix repair, fibrosis imaging, or scaffold functionalization, excluding reviews.",
+      "seed_pmids": [
+        "36609447",
+        "35446536",
+        "38136615",
+        "37982792",
+        "32413256"
+      ],
+      "trap_pmids": [
+        "33431496",
+        "28953875",
+        "35836809",
+        "33400925",
+        "29804834"
+      ],
+      "seeds": [
+        {
+          "pmid": "36609447",
+          "year": "2023",
+          "pmc": "PMC9822921",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "In-situ forming injectable GFOGER-conjugated BMSCs-laden hydrogels for osteochondral regeneration."
+        },
+        {
+          "pmid": "35446536",
+          "year": "2022",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, U.S. Gov't, Non-P.H.S.",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Covalent Capture of a Collagen Mimetic Peptide with an Integrin-Binding Motif."
+        },
+        {
+          "pmid": "38136615",
+          "year": "2023",
+          "pmc": "PMC10742079",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Collagen Structured Hydration."
+        },
+        {
+          "pmid": "37982792",
+          "year": "2023",
+          "pmc": "PMC10716849",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Collagen-Binding Nanoparticles for Paclitaxel Encapsulation and Breast Cancer Treatment."
+        },
+        {
+          "pmid": "32413256",
+          "year": "2020",
+          "pmc": "PMC7354224",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "Role for Cell-Surface Collagen of Streptococcus pyogenes in Infections."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "33431496",
+          "year": "2021",
+          "pmc": "PMC8102310",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't",
+            "Research Support, U.S. Gov't, Non-P.H.S."
+          ],
+          "title": "Targeting the p300/CBP Axis in Lethal Prostate Cancer."
+        },
+        {
+          "pmid": "28953875",
+          "year": "2017",
+          "pmc": "PMC6050590",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't",
+            "Research Support, U.S. Gov't, Non-P.H.S."
+          ],
+          "title": "Discovery of a selective catalytic p300/CBP inhibitor that targets lineage-specific tumours."
+        },
+        {
+          "pmid": "35836809",
+          "year": "2022",
+          "pmc": "PMC9274749",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Histone acetyltransferases CBP/p300 in tumorigenesis and CBP/p300 inhibitors as promising novel anticancer agents."
+        },
+        {
+          "pmid": "33400925",
+          "year": "2021",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Targeted degradation of the enhancer lysine acetyltransferases CBP and p300."
+        },
+        {
+          "pmid": "29804834",
+          "year": "2018",
+          "pmc": "PMC6078418",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Time-Resolved Analysis Reveals Rapid Dynamics and Broad Scope of the CBP/p300 Acetylome."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"collagen-binding peptide\"[tiab] OR \"collagen binding peptide\"[tiab] OR \"collagen-mimetic peptide\"[tiab] OR \"collagen mimetic peptide\"[tiab] OR \"collagen-binding\"[tiab]) AND (\"collagen\"[tiab] OR \"Collagen\"[mh] OR \"peptide\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"collagen-binding peptide\" OR ABSTRACT:\"collagen-binding peptide\" OR TITLE:\"collagen binding peptide\" OR ABSTRACT:\"collagen binding peptide\" OR TITLE:\"collagen-mimetic peptide\" OR ABSTRACT:\"collagen-mimetic peptide\" OR TITLE:\"collagen mimetic peptide\" OR ABSTRACT:\"collagen mimetic peptide\" OR TITLE:\"collagen-binding\" OR ABSTRACT:\"collagen-binding\")) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 2550,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 2778,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q05",
+      "category": "A_acronym_boolean",
+      "title": "Titanium- or gold-binding solid-binding peptides",
+      "prompt": "Find original studies selecting or engineering titanium-binding or gold-binding peptides (e.g., via phage display) for metal implant biofunctionalization or biosensor surface immobilization, excluding review papers.",
+      "seed_pmids": [
+        "28936427",
+        "26863404",
+        "22975628",
+        "36801564",
+        "31746586"
+      ],
+      "trap_pmids": [
+        "31905254",
+        "40983270",
+        "31331324",
+        "41711003"
+      ],
+      "seeds": [
+        {
+          "pmid": "28936427",
+          "year": "2016",
+          "pmc": "PMC5604879",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Controlling the Biomimetic Implant Interface: Modulating Antimicrobial Activity by Spacer Design."
+        },
+        {
+          "pmid": "26863404",
+          "year": "2016",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Modification of Titanium Substrates with Chimeric Peptides Comprising Antimicrobial and Titanium-Binding Motifs Connected by Linkers To Inhibit Biofilm Formation."
+        },
+        {
+          "pmid": "22975628",
+          "year": "2013",
+          "pmc": "PMC3508072",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "Enhanced cellular adhesion on titanium by silk functionalized with titanium binding and RGD peptides."
+        },
+        {
+          "pmid": "36801564",
+          "year": "2023",
+          "pmc": "PMC9918321",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Gold-binding peptide as a selective layer for electrochemical detection of SARS-CoV-2 antibodies."
+        },
+        {
+          "pmid": "31746586",
+          "year": "2019",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Paper-Based Radial Chromatographic Immunoassay for the Detection of Pathogenic Bacteria in Milk."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "31905254",
+          "year": "2020",
+          "pmc": "PMC7318681",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Catalytically Active Peptide-Gold Nanoparticle Conjugates: Prospecting for Artificial Enzymes."
+        },
+        {
+          "pmid": "40983270",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Systematic Review",
+            "Meta-Analysis",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Functionalization of titanium surfaces with bioactive and antimicrobial peptide coatings - A systematic review and meta-analysis."
+        },
+        {
+          "pmid": "31331324",
+          "year": "2019",
+          "pmc": "PMC6647104",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Celiac disease: a comprehensive current review."
+        },
+        {
+          "pmid": "41711003",
+          "year": "2026",
+          "pmc": "PMC13151660",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Bone Grafts: Everything You Need to Know."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"titanium-binding peptide\"[tiab] OR \"titanium binding peptide\"[tiab] OR \"titanium-binding motifs\"[tiab] OR \"Ti-binding peptide\"[tiab] OR \"gold-binding peptide\"[tiab] OR \"gold binding peptide\"[tiab] OR ((\"titanium\"[tiab] OR \"gold\"[tiab]) AND (\"binding motif\"[tiab] OR \"binding motifs\"[tiab]))) AND (\"peptide\"[tiab] OR \"peptides\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "(TITLE:\"titanium-binding peptide\" OR ABSTRACT:\"titanium-binding peptide\" OR TITLE:\"titanium binding peptide\" OR ABSTRACT:\"titanium binding peptide\" OR TITLE:\"Titanium-Binding Motifs\" OR ABSTRACT:\"Titanium-Binding Motifs\" OR TITLE:\"Ti-binding peptide\" OR ABSTRACT:\"Ti-binding peptide\" OR TITLE:\"gold-binding peptide\" OR ABSTRACT:\"gold-binding peptide\" OR TITLE:\"gold binding peptide\" OR ABSTRACT:\"gold binding peptide\" OR ((TITLE:titanium OR ABSTRACT:titanium OR TITLE:gold OR ABSTRACT:gold) AND (TITLE:\"binding motif\" OR ABSTRACT:\"binding motif\" OR TITLE:\"binding motifs\" OR ABSTRACT:\"binding motifs\") AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides))) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 123,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 133,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q06",
+      "category": "B_mod_assay",
+      "title": "Cyclic antimicrobial peptides MIC against MRSA",
+      "prompt": "Find original experimental articles reporting cyclic antimicrobial peptides with minimum inhibitory concentration (MIC) testing against methicillin-resistant Staphylococcus aureus (MRSA), excluding reviews.",
+      "seed_pmids": [
+        "38927221",
+        "35326879",
+        "33608109",
+        "25157458",
+        "40426491"
+      ],
+      "trap_pmids": [
+        "36681394",
+        "35350118",
+        "26495887",
+        "35951774"
+      ],
+      "seeds": [
+        {
+          "pmid": "38927221",
+          "year": "2024",
+          "pmc": "PMC11201061",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Mechanistic Study of Antimicrobial Effectiveness of Cyclic Amphipathic Peptide [R4W4] against Methicillin-Resistant Staphylococcus aureus Clinical Isolates."
+        },
+        {
+          "pmid": "35326879",
+          "year": "2022",
+          "pmc": "PMC8944500",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Combination of Amphiphilic Cyclic Peptide [R4W4] and Levofloxacin against Multidrug-Resistant Bacteria."
+        },
+        {
+          "pmid": "33608109",
+          "year": "2021",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Ultrastructural changes in methicillin-resistant Staphylococcus aureus (MRSA) induced by a novel cyclic peptide ASP-1 from Bacillus subtilis: A scanning electron microscopy (SEM) study."
+        },
+        {
+          "pmid": "25157458",
+          "year": "2014",
+          "pmc": "PMC4186684",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't",
+            "Research Support, U.S. Gov't, Non-P.H.S."
+          ],
+          "title": "Antibacterial activities of amphiphilic cyclic cell-penetrating peptides against multidrug-resistant pathogens."
+        },
+        {
+          "pmid": "40426491",
+          "year": "2025",
+          "pmc": "PMC12108418",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Broad-Spectrum Gramicidin S Derivatives with Potent Activity Against Multidrug-Resistant Gram-Negative ESKAPE Pathogens."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "36681394",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Nisin: From a structural and meat preservation perspective."
+        },
+        {
+          "pmid": "35350118",
+          "year": "2022",
+          "pmc": "PMC8957242",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Realistic and critical review of the state of systemic antimicrobial peptides."
+        },
+        {
+          "pmid": "26495887",
+          "year": "2015",
+          "pmc": "PMC4966536",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Mechanisms of drug resistance: daptomycin resistance."
+        },
+        {
+          "pmid": "35951774",
+          "year": "2022",
+          "pmc": "PMC9373750",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "The double-edged sword of probiotic supplementation on gut microbiota structure in Helicobacter pylori management."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"cyclic antimicrobial peptide\"[tiab] OR \"cyclic peptide\"[tiab] OR \"macrocyclic peptide\"[tiab] OR \"Gramicidin S\"[tiab] OR \"Peptides, Cyclic\"[mh]) AND (\"antimicrobial\"[tiab] OR \"antibacterial\"[tiab]) AND (\"MIC\"[tiab] OR \"minimum inhibitory concentration\"[tiab] OR \"MDR\"[tiab]) AND (\"MRSA\"[tiab] OR \"methicillin-resistant Staphylococcus aureus\"[tiab] OR \"Staphylococcus aureus\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"cyclic peptide\" OR ABSTRACT:\"cyclic peptide\" OR TITLE:\"cyclic antimicrobial peptide\" OR ABSTRACT:\"cyclic antimicrobial peptide\" OR TITLE:\"macrocyclic peptide\" OR ABSTRACT:\"macrocyclic peptide\" OR TITLE:\"Gramicidin S\" OR ABSTRACT:\"Gramicidin S\" OR ((TITLE:cyclic OR ABSTRACT:cyclic) AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides))) AND (TITLE:antimicrobial OR ABSTRACT:antimicrobial OR TITLE:antibacterial OR ABSTRACT:antibacterial) AND (TITLE:MIC OR ABSTRACT:MIC OR TITLE:MICs OR ABSTRACT:MICs OR TITLE:\"minimum inhibitory concentration\" OR ABSTRACT:\"minimum inhibitory concentration\" OR TITLE:\"minimum inhibitory concentrations\" OR ABSTRACT:\"minimum inhibitory concentrations\" OR TITLE:\"minimal inhibitory concentration\" OR ABSTRACT:\"minimal inhibitory concentration\") AND (TITLE:MRSA OR ABSTRACT:MRSA OR TITLE:\"Staphylococcus aureus\" OR ABSTRACT:\"Staphylococcus aureus\" OR TITLE:\"S. aureus\" OR ABSTRACT:\"S. aureus\")) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 296,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 69,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q07",
+      "category": "B_mod_assay",
+      "title": "C-terminally amidated antibacterial peptides vs E. coli with hemolysis",
+      "prompt": "Find original articles characterizing C-terminally amidated antibacterial or antimicrobial peptides against Escherichia coli that also measure hemolytic activity (hemolysis), excluding reviews.",
+      "seed_pmids": [
+        "15544856",
+        "29108968",
+        "39427973",
+        "28073163",
+        "12581207"
+      ],
+      "trap_pmids": [
+        "38990274",
+        "16128608",
+        "37397255",
+        "40426489"
+      ],
+      "seeds": [
+        {
+          "pmid": "15544856",
+          "year": "2005",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "An antimicrobial peptide from the skin secretions of the mountain chicken frog Leptodactylus fallax (Anura:Leptodactylidae)."
+        },
+        {
+          "pmid": "29108968",
+          "year": "2018",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Identification of a moronecidin-like antimicrobial peptide in the venomous fish Pterois volitans: Functional and structural study of pteroicidin-α."
+        },
+        {
+          "pmid": "39427973",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "A new temporin with antibacterial activity and cytotoxicity from the skin secretion of Lithobates palmipes (Spix, 1824) (Amphibia: Ranidae) from Brazilian Atlantic Forest."
+        },
+        {
+          "pmid": "28073163",
+          "year": "2017",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Hydrocarbon-stapled lipopeptides exhibit selective antimicrobial activity."
+        },
+        {
+          "pmid": "12581207",
+          "year": "2003",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Comparative Study",
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Purification and characterization of three isoforms of chrysophsin, a novel antimicrobial peptide in the gills of the red sea bream, Chrysophrys major."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "38990274",
+          "year": "2024",
+          "pmc": "PMC11289363",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "A Critical Review of Short Antimicrobial Peptides from Scorpion Venoms, Their Physicochemical Attributes, and Potential for the Development of New Drugs."
+        },
+        {
+          "pmid": "16128608",
+          "year": "2005",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Peptide motifs for cell-surface intervention: application to anti-infective and biopharmaceutical development."
+        },
+        {
+          "pmid": "37397255",
+          "year": "2023",
+          "pmc": "PMC10309037",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Characterization and mechanism of action of amphibian-derived wound-healing-promoting peptides."
+        },
+        {
+          "pmid": "40426489",
+          "year": "2025",
+          "pmc": "PMC12108317",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "The Role of Flexibility in the Bioactivity of Short α-Helical Antimicrobial Peptides."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"C-terminal amidation\"[tiab] OR \"C-terminally amidated\"[tiab] OR \"amidated peptide\"[tiab] OR \"amidated\"[tiab]) AND (\"antimicrobial peptide\"[tiab] OR \"antibacterial peptide\"[tiab]) AND (\"Escherichia coli\"[tiab] OR \"E. coli\"[tiab]) AND (\"hemolysis\"[tiab] OR \"hemolytic\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"C-terminal amidation\" OR ABSTRACT:\"C-terminal amidation\" OR TITLE:\"C-terminally amidated\" OR ABSTRACT:\"C-terminally amidated\" OR TITLE:\"alpha-amidated\" OR ABSTRACT:\"alpha-amidated\" OR TITLE:amidated OR ABSTRACT:amidated) AND ((TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:antimicrobial OR ABSTRACT:antimicrobial OR TITLE:antibacterial OR ABSTRACT:antibacterial OR TITLE:bactericidal OR ABSTRACT:bactericidal)) AND (TITLE:\"Escherichia coli\" OR ABSTRACT:\"Escherichia coli\" OR TITLE:\"E. coli\" OR ABSTRACT:\"E. coli\") AND (TITLE:hemolysis OR ABSTRACT:hemolysis OR TITLE:hemolytic OR ABSTRACT:hemolytic)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 6,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 16,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q08",
+      "category": "B_mod_assay",
+      "title": "LL-37 / cathelicidin antibiofilm activity vs P. aeruginosa or S. aureus",
+      "prompt": "Find experimental articles investigating the human cathelicidin peptide LL-37 (also written LL37) for inhibiting or eradicating Pseudomonas aeruginosa or Staphylococcus aureus biofilms, excluding review papers.",
+      "seed_pmids": [
+        "37555659",
+        "34942309",
+        "37866577",
+        "21772832",
+        "28408902"
+      ],
+      "trap_pmids": [
+        "36781570",
+        "38057654",
+        "35967376",
+        "35071057"
+      ],
+      "seeds": [
+        {
+          "pmid": "37555659",
+          "year": "2023",
+          "pmc": "PMC10581083",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Effects of synthetic peptide RP557 and its origin, LL-37, on carbapenem-resistant Pseudomonas aeruginosa."
+        },
+        {
+          "pmid": "34942309",
+          "year": "2022",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Efficacy of antimicrobial peptide LL-37 against biofilm forming Staphylococcus aureus strains obtained from chronic wound infections."
+        },
+        {
+          "pmid": "37866577",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "ZnO/chitosan nanocomposites as a new approach for delivery LL37 and evaluation of the inhibitory effects against biofilm-producing Methicillin-resistant Staphylococcus aureus isolated from clinical samples."
+        },
+        {
+          "pmid": "21772832",
+          "year": "2011",
+          "pmc": "PMC3131519",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Susceptibility of Pseudomonas aeruginosa Biofilm to Alpha-Helical Peptides: D-enantiomer of LL-37."
+        },
+        {
+          "pmid": "28408902",
+          "year": "2017",
+          "pmc": "PMC5374219",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "The Naturally Occurring Host Defense Peptide, LL-37, and Its Truncated Mimetics KE-18 and KR-12 Have Selected Biocidal and Antibiofilm Activities Against Candida albicans, Staphylococcus aureus, and Escherichia coli In vitro."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "36781570",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Review",
+            "Journal Article"
+          ],
+          "title": "Antibiofilm properties of cathelicidin LL-37: an in-depth review."
+        },
+        {
+          "pmid": "38057654",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Antifungal properties of cathelicidin LL-37: current knowledge and future research directions."
+        },
+        {
+          "pmid": "35967376",
+          "year": "2022",
+          "pmc": "PMC9368759",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Innate immunity and microbial dysbiosis in hidradenitis suppurativa - vicious cycle of chronic inflammation."
+        },
+        {
+          "pmid": "35071057",
+          "year": "2021",
+          "pmc": "PMC8770549",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Molecular Mechanisms of Staphylococcus and Pseudomonas Interactions in Cystic Fibrosis."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"LL-37\"[tiab] OR \"LL37\"[tiab] OR \"cathelicidin\"[tiab]) AND (\"biofilm\"[tiab] OR \"biofilms\"[tiab] OR \"Biofilms\"[mh]) AND (\"Pseudomonas aeruginosa\"[tiab] OR \"Staphylococcus aureus\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"LL-37\" OR ABSTRACT:\"LL-37\" OR TITLE:LL37 OR ABSTRACT:LL37 OR TITLE:cathelicidin OR ABSTRACT:cathelicidin) AND (TITLE:biofilm OR ABSTRACT:biofilm OR TITLE:biofilms OR ABSTRACT:biofilms) AND (TITLE:\"Pseudomonas aeruginosa\" OR ABSTRACT:\"Pseudomonas aeruginosa\" OR TITLE:\"Staphylococcus aureus\" OR ABSTRACT:\"Staphylococcus aureus\")) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 103,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 102,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q09",
+      "category": "B_mod_assay",
+      "title": "Self-assembling beta-sheet peptide hydrogels (RADA16 / EAK16 / KLD-12)",
+      "prompt": "Find experimental studies on self-assembling beta-sheet peptide hydrogels (such as RADA16, EAK16, or KLD-12) evaluated for 3D cell culture, tissue engineering scaffolds, or hemostasis, excluding review articles.",
+      "seed_pmids": [
+        "31352954",
+        "40090651",
+        "36283900",
+        "35021527",
+        "12119393"
+      ],
+      "trap_pmids": [
+        "33216525",
+        "33838284",
+        "33364757",
+        "34015417"
+      ],
+      "seeds": [
+        {
+          "pmid": "31352954",
+          "year": "2018",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Injectable Self-Assembling Peptide Hydrogels for Tissue Writing and Embryonic Stem Cell Culture."
+        },
+        {
+          "pmid": "40090651",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "A new design and computational survey on RGD biofunctionalized RADA16-I self-assembling peptide for tissue engineering applications."
+        },
+        {
+          "pmid": "36283900",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Self-assembling RADA16 peptide hydrogel supports hemostasis, synechiae reduction, and wound healing in a sheep model of endoscopic nasal surgery."
+        },
+        {
+          "pmid": "35021527",
+          "year": "2019",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Self-Assembling Peptide-Based Hydrogel: Regulation of Mechanical Stiffness and Thermal Stability and 3D Cell Culture of Fibroblasts."
+        },
+        {
+          "pmid": "12119393",
+          "year": "2002",
+          "pmc": "PMC126613",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Research Support, U.S. Gov't, P.H.S."
+          ],
+          "title": "Self-assembling peptide hydrogel fosters chondrocyte extracellular matrix production and cell division: implications for cartilage tissue repair."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "33216525",
+          "year": "2020",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Self-Assembling Peptide EAK16 and RADA16 Nanofiber Scaffold Hydrogel."
+        },
+        {
+          "pmid": "33838284",
+          "year": "2021",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Self-assembling peptide-based hydrogels: Fabrication, properties, and applications."
+        },
+        {
+          "pmid": "33364757",
+          "year": "2020",
+          "pmc": "PMC7751603",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Self-Assembling Peptide-Based Hydrogels in Angiogenesis."
+        },
+        {
+          "pmid": "34015417",
+          "year": "2021",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Peptide-based supramolecular hydrogels for local drug delivery."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"self-assembling peptide\"[tiab] OR \"RADA16\"[tiab] OR \"EAK16\"[tiab] OR \"KLD-12\"[tiab]) AND (\"beta-sheet\"[tiab] OR \"β-sheet\"[tiab] OR \"hydrogel\"[tiab]) AND (\"tissue engineering\"[tiab] OR \"cell culture\"[tiab] OR \"hemostasis\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"self-assembling peptide\" OR ABSTRACT:\"self-assembling peptide\" OR TITLE:RADA16 OR ABSTRACT:RADA16 OR TITLE:EAK16 OR ABSTRACT:EAK16 OR TITLE:\"KLD-12\" OR ABSTRACT:\"KLD-12\") AND (TITLE:\"beta-sheet\" OR ABSTRACT:\"beta-sheet\" OR TITLE:hydrogel OR ABSTRACT:hydrogel) AND (TITLE:\"tissue engineering\" OR ABSTRACT:\"tissue engineering\" OR TITLE:\"cell culture\" OR ABSTRACT:\"cell culture\" OR TITLE:hemostasis OR ABSTRACT:hemostasis)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 205,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 174,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q10",
+      "category": "B_mod_assay",
+      "title": "GLP-1 / semaglutide peptide proteolytic stability or plasma half-life",
+      "prompt": "Find original studies measuring enzymatic/proteolytic stability or in vivo plasma half-life of modified GLP-1 receptor agonist peptide analogs (such as GLP-1, exendin-4, liraglutide, or semaglutide analogs), excluding reviews and case reports.",
+      "seed_pmids": [
+        "26308095",
+        "37364710",
+        "37554763",
+        "38486997",
+        "36356832"
+      ],
+      "trap_pmids": [
+        "33068776",
+        "31031702",
+        "42556625",
+        "30009885",
+        "38249445"
+      ],
+      "seeds": [
+        {
+          "pmid": "26308095",
+          "year": "2015",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Discovery of the Once-Weekly Glucagon-Like Peptide-1 (GLP-1) Analogue Semaglutide."
+        },
+        {
+          "pmid": "37364710",
+          "year": "2023",
+          "pmc": "PMC10339203",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Randomized Controlled Trial",
+            "Clinical Trial, Phase I",
+            "Journal Article"
+          ],
+          "title": "Discovery of ecnoglutide - A novel, long-acting, cAMP-biased glucagon-like peptide-1 (GLP-1) analog."
+        },
+        {
+          "pmid": "37554763",
+          "year": "2023",
+          "pmc": "PMC10406450",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Self-assembled GLP-1/glucagon peptide nanofibrils prolong inhibition of food intake."
+        },
+        {
+          "pmid": "38486997",
+          "year": "2024",
+          "pmc": "PMC10935026",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Design and discovery of a highly potent ultralong-acting GLP-1 and glucagon co-agonist for attenuating renal fibrosis."
+        },
+        {
+          "pmid": "36356832",
+          "year": "2022",
+          "pmc": "PMC9679702",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "BI 456906: Discovery and preclinical pharmacology of a novel GCGR/GLP-1R dual agonist with robust anti-obesity efficacy."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "33068776",
+          "year": "2021",
+          "pmc": "PMC8085572",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "GLP-1 receptor agonists in the treatment of type 2 diabetes - state-of-the-art."
+        },
+        {
+          "pmid": "31031702",
+          "year": "2019",
+          "pmc": "PMC6474072",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "The Discovery and Development of Liraglutide and Semaglutide."
+        },
+        {
+          "pmid": "42556625",
+          "year": "2026",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "The role of GLP-1 and GIP receptor agonists in the treatment of diabetes and obesity."
+        },
+        {
+          "pmid": "30009885",
+          "year": "2018",
+          "pmc": "PMC6843995",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Battle of GLP-1 delivery technologies."
+        },
+        {
+          "pmid": "38249445",
+          "year": "2024",
+          "pmc": "PMC10798820",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Case Reports",
+            "Journal Article"
+          ],
+          "title": "Semaglutide-induced Hyperemesis Gravidarum."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"GLP-1\"[tiab] OR \"glucagon-like peptide-1\"[tiab] OR \"glucagon-like peptide (GLP)-1\"[tiab] OR \"semaglutide\"[tiab] OR \"oxyntomodulin\"[tiab]) AND (\"peptide\"[tiab] OR \"analog\"[tiab] OR \"analogue\"[tiab]) AND (\"half-life\"[tiab] OR \"proteolytic stability\"[tiab] OR \"protease\"[tiab] OR \"serum stability\"[tiab] OR \"plasma\"[tiab] OR \"pharmacokinetics\"[tiab] OR \"clearance\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt] OR \"Case Reports\"[pt])",
+        "europepmc_query": "((TITLE:\"GLP-1\" OR ABSTRACT:\"GLP-1\" OR TITLE:\"glucagon-like peptide\" OR ABSTRACT:\"glucagon-like peptide\" OR TITLE:semaglutide OR ABSTRACT:semaglutide OR TITLE:oxyntomodulin OR ABSTRACT:oxyntomodulin) AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:analog OR ABSTRACT:analog OR TITLE:analogue OR ABSTRACT:analogue) AND (TITLE:\"half-life\" OR ABSTRACT:\"half-life\" OR TITLE:\"serum stability\" OR ABSTRACT:\"serum stability\" OR TITLE:protease OR ABSTRACT:protease OR TITLE:plasma OR ABSTRACT:plasma OR TITLE:pharmacokinetics OR ABSTRACT:pharmacokinetics)) NOT (PUB_TYPE:\"Review\" OR PUB_TYPE:\"Case Reports\" OR PUB_TYPE:\"Case Report\")",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 4192,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 4415,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q11",
+      "category": "C_temporal_pubtype_oa",
+      "title": "AMPs vs Acinetobacter baumannii published 2020-2025 excluding Reviews",
+      "prompt": "Find original studies published between 2020 and 2025 evaluating antimicrobial peptides against Acinetobacter baumannii, explicitly excluding review articles and meta-analyses using date and publication-type filters.",
+      "seed_pmids": [
+        "37704689",
+        "36015076",
+        "36839751",
+        "39530205",
+        "39475485"
+      ],
+      "trap_pmids": [
+        "28761101",
+        "21185160",
+        "21912615",
+        "26459893"
+      ],
+      "seeds": [
+        {
+          "pmid": "37704689",
+          "year": "2023",
+          "pmc": "PMC10499915",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Structural and biological characterization of shortened derivatives of the cathelicidin PMAP-36."
+        },
+        {
+          "pmid": "36015076",
+          "year": "2022",
+          "pmc": "PMC9415640",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Novel Antimicrobial Peptide \"Octoprohibitin\" against Multidrug Resistant Acinetobacter baumannii."
+        },
+        {
+          "pmid": "36839751",
+          "year": "2023",
+          "pmc": "PMC9967827",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Encapsulation of SAAP-148 in Octenyl Succinic Anhydride-Modified Hyaluronic Acid Nanogels for Treatment of Skin Wound Infections."
+        },
+        {
+          "pmid": "39530205",
+          "year": "2024",
+          "pmc": "PMC11661662",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Antimicrobial Peptide SAAP-148-Functionalized Hydrogels from Photocrosslinkable Polymers with Broad Antibacterial Activity."
+        },
+        {
+          "pmid": "39475485",
+          "year": "2024",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Antibacterial, Antibiofilm, and Anti-inflammatory Effects of a Novel Thrombin-Derived Peptide in Sepsis Models: Insights into Underlying Mechanisms."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "28761101",
+          "year": "2017",
+          "pmc": "PMC5537347",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Research Support, U.S. Gov't, Non-P.H.S."
+          ],
+          "title": "A short D-enantiomeric antimicrobial peptide with potent immunomodulatory and antibiofilm activity against multidrug-resistant Pseudomonas aeruginosa and Acinetobacter baumannii."
+        },
+        {
+          "pmid": "21185160",
+          "year": "2011",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Bactericidal oncocin derivatives with superior serum stabilities."
+        },
+        {
+          "pmid": "21912615",
+          "year": "2011",
+          "pmc": "PMC3166071",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Ancient antimicrobial peptides kill antibiotic-resistant pathogens: Australian mammals provide new options."
+        },
+        {
+          "pmid": "26459893",
+          "year": "2015",
+          "pmc": "PMC4649178",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "In Vitro Activity of the Novel Antimicrobial Peptide Dendrimer G3KL against Multidrug-Resistant Acinetobacter baumannii and Pseudomonas aeruginosa."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"antimicrobial peptide\"[tiab] OR \"antimicrobial peptides\"[tiab] OR \"Antimicrobial Peptides\"[mh]) AND (\"Acinetobacter baumannii\"[tiab] OR \"A. baumannii\"[tiab])) AND 2020/01/01:2025/12/31[dp] NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt] OR \"Systematic Review\"[pt])",
+        "europepmc_query": "(((TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:antimicrobial OR ABSTRACT:antimicrobial OR TITLE:antibacterial OR ABSTRACT:antibacterial)) AND (TITLE:\"Acinetobacter baumannii\" OR ABSTRACT:\"Acinetobacter baumannii\" OR TITLE:\"A. baumannii\" OR ABSTRACT:\"A. baumannii\")) AND PUB_YEAR:[2020 TO 2025] NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 724,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 366,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q12",
+      "category": "C_temporal_pubtype_oa",
+      "title": "Open-access full-text CPP siRNA/mRNA delivery since 2022",
+      "prompt": "Find open-access full-text research articles published from 2022 onward studying cell-penetrating peptides (CPP) for siRNA or mRNA delivery, enforcing open-access and date range filters and excluding reviews.",
+      "seed_pmids": [
+        "36986605",
+        "37376025",
+        "40297760",
+        "35406720",
+        "40298409"
+      ],
+      "trap_pmids": [
+        "27354583",
+        "32194172",
+        "34401226",
+        "38893532",
+        "39911386"
+      ],
+      "seeds": [
+        {
+          "pmid": "36986605",
+          "year": "2023",
+          "pmc": "PMC10053059",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Intraocular siRNA Delivery Mediated by Penetratin Derivative to Silence Orthotopic Retinoblastoma Gene."
+        },
+        {
+          "pmid": "37376025",
+          "year": "2023",
+          "pmc": "PMC10302291",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Crotamine/siRNA Nanocomplexes for Functional Downregulation of Syndecan-1 in Renal Proximal Tubular Epithelial Cells."
+        },
+        {
+          "pmid": "40297760",
+          "year": "2025",
+          "pmc": "PMC12036052",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "WRAP-based nanoparticles for siRNA delivery in zebrafish embryos by simple bath immersion."
+        },
+        {
+          "pmid": "35406720",
+          "year": "2022",
+          "pmc": "PMC8997995",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Amphiphilic Cell-Penetrating Peptides Containing Natural and Unnatural Amino Acids as Drug Delivery Agents."
+        },
+        {
+          "pmid": "40298409",
+          "year": "2025",
+          "pmc": "PMC12153356",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "An antisense oligomer conjugate with unpredicted bactericidal activity against Fusobacterium nucleatum."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "27354583",
+          "year": "2016",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Delivery of siRNA Using Cationic Liposomes Incorporating Stearic Acid-modified Octa-Arginine."
+        },
+        {
+          "pmid": "32194172",
+          "year": "2020",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Transdermal siRNA delivery by pH-switchable micelles with targeting effect suppress skin melanoma progression."
+        },
+        {
+          "pmid": "34401226",
+          "year": "2022",
+          "pmc": "PMC8359643",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Pulmonary delivery of siRNA against acute lung injury/acute respiratory distress syndrome."
+        },
+        {
+          "pmid": "38893532",
+          "year": "2024",
+          "pmc": "PMC11173757",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Potential of Cell-Penetrating Peptide-Conjugated Antisense Oligonucleotides for the Treatment of SMA."
+        },
+        {
+          "pmid": "39911386",
+          "year": "2025",
+          "pmc": "PMC11794548",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Applications of cell penetrating peptide-based drug delivery system in immunotherapy."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"cell-penetrating peptide\"[tiab] OR \"cell-penetrating peptides\"[tiab] OR \"Cell-Penetrating Peptides\"[mh]) AND (\"siRNA\"[tiab] OR \"mRNA\"[tiab])) AND 2022/01/01:2026/12/31[dp] AND \"pubmed pmc\"[sb] NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"cell-penetrating peptide\" OR ABSTRACT:\"cell-penetrating peptide\" OR TITLE:\"cell-penetrating peptides\" OR ABSTRACT:\"cell-penetrating peptides\") AND (TITLE:siRNA OR ABSTRACT:siRNA OR TITLE:mRNA OR ABSTRACT:mRNA)) AND PUB_YEAR:[2022 TO 2026] AND OPEN_ACCESS:y NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 76,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 62,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q13",
+      "category": "C_temporal_pubtype_oa",
+      "title": "Clinical trials/studies on peptide agonists in diabetes/obesity (2018-2025)",
+      "prompt": "Find clinical trials published between 2018 and 2025 evaluating GLP-1 or GIP/GLP-1 peptide receptor agonists (e.g. semaglutide or tirzepatide) in type 2 diabetes or obesity, applying both date-range and clinical-trial publication filters.",
+      "seed_pmids": [
+        "33567185",
+        "39536238",
+        "38912654",
+        "40961952",
+        "35658024"
+      ],
+      "trap_pmids": [
+        "40281304",
+        "38286487",
+        "39719170",
+        "27633186",
+        "27295427"
+      ],
+      "seeds": [
+        {
+          "pmid": "33567185",
+          "year": "2021",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Multicenter Study",
+            "Randomized Controlled Trial",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity."
+        },
+        {
+          "pmid": "39536238",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Randomized Controlled Trial",
+            "Clinical Trial, Phase III",
+            "Multicenter Study"
+          ],
+          "title": "Tirzepatide for Obesity Treatment and Diabetes Prevention."
+        },
+        {
+          "pmid": "38912654",
+          "year": "2024",
+          "pmc": "PMC11598664",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Randomized Controlled Trial",
+            "Clinical Trial, Phase III",
+            "Multicenter Study"
+          ],
+          "title": "Tirzepatide for the Treatment of Obstructive Sleep Apnea and Obesity."
+        },
+        {
+          "pmid": "40961952",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Randomized Controlled Trial",
+            "Clinical Trial, Phase III",
+            "Multicenter Study",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "Once-weekly semaglutide 7·2 mg in adults with obesity (STEP UP): a randomised, controlled, phase 3b trial."
+        },
+        {
+          "pmid": "35658024",
+          "year": "2022",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Clinical Trial, Phase III",
+            "Journal Article",
+            "Randomized Controlled Trial"
+          ],
+          "title": "Tirzepatide Once Weekly for the Treatment of Obesity."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "40281304",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "GLP-1-based therapies for diabetes, obesity and beyond."
+        },
+        {
+          "pmid": "38286487",
+          "year": "2024",
+          "pmc": "PMC10823535",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Systematic Review",
+            "Journal Article",
+            "Network Meta-Analysis"
+          ],
+          "title": "Comparative effectiveness of GLP-1 receptor agonists on glycaemic control, body weight, and lipid profile for type 2 diabetes: systematic review and network meta-analysis."
+        },
+        {
+          "pmid": "39719170",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Network Meta-Analysis",
+            "Systematic Review"
+          ],
+          "title": "Effect of glucagon-like peptide-1 receptor agonists and co-agonists on body composition: Systematic review and network meta-analysis."
+        },
+        {
+          "pmid": "27633186",
+          "year": "2016",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Multicenter Study",
+            "Randomized Controlled Trial"
+          ],
+          "title": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes."
+        },
+        {
+          "pmid": "27295427",
+          "year": "2016",
+          "pmc": "PMC4985288",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Multicenter Study",
+            "Randomized Controlled Trial",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"semaglutide\"[tiab] OR \"tirzepatide\"[tiab] OR \"GLP-1\"[tiab]) AND (\"diabetes\"[tiab] OR \"obesity\"[tiab])) AND 2018/01/01:2025/12/31[dp] AND (\"Clinical Trial\"[pt] OR \"Randomized Controlled Trial\"[pt])",
+        "europepmc_query": "((TITLE:semaglutide OR ABSTRACT:semaglutide OR TITLE:tirzepatide OR ABSTRACT:tirzepatide OR TITLE:\"GLP-1\" OR ABSTRACT:\"GLP-1\") AND (TITLE:diabetes OR ABSTRACT:diabetes OR TITLE:obesity OR ABSTRACT:obesity)) AND PUB_YEAR:[2018 TO 2025] AND (PUB_TYPE:\"Clinical Trial\" OR PUB_TYPE:\"Randomized Controlled Trial\")",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 857,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 739,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q14",
+      "category": "C_temporal_pubtype_oa",
+      "title": "English original articles 2021-2024 antifungal peptides vs Candida albicans",
+      "prompt": "Find English-language original experimental articles published from 2021 through 2024 investigating antifungal peptides active against Candida albicans, excluding review articles and non-English papers.",
+      "seed_pmids": [
+        "37535745",
+        "37083393",
+        "36056293",
+        "37702001",
+        "34442858"
+      ],
+      "trap_pmids": [
+        "36738218",
+        "29143452",
+        "36012523",
+        "34439875"
+      ],
+      "seeds": [
+        {
+          "pmid": "37535745",
+          "year": "2023",
+          "pmc": "PMC10876062",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Peptide YY: A Paneth cell antimicrobial peptide that maintains Candida gut commensalism."
+        },
+        {
+          "pmid": "37083393",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Multiple Modes of Zinc Binding to Histatin 5 Revealed by Buffer-Independent Thermodynamics."
+        },
+        {
+          "pmid": "36056293",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Antimicrobial peptide AMP-17 exerts anti-Candida albicans effects through ROS-mediated apoptosis and necrosis."
+        },
+        {
+          "pmid": "37702001",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Study of IsCT analogue peptide against Candida albicans and toxicity/teratogenicity in zebrafish embryos (Danio rerio)."
+        },
+        {
+          "pmid": "34442858",
+          "year": "2021",
+          "pmc": "PMC8399358",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Antimicrobial Peptide L18R Displays a Modulating Action against Inter-Kingdom Biofilms in the Lubbock Chronic Wound Biofilm Model."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "36738218",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "chi"
+          ],
+          "pub_types": [
+            "English Abstract",
+            "Journal Article"
+          ],
+          "title": "[Identification of the target site of antimicrobial peptide AMP-17 against Candida albicans]."
+        },
+        {
+          "pmid": "29143452",
+          "year": "2018",
+          "pmc": "PMC7106779",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Engineering improved variants of the antifungal peptide histatin 5 with reduced susceptibility to Candida albicans secreted aspartic proteases and enhanced antimicrobial potency."
+        },
+        {
+          "pmid": "36012523",
+          "year": "2022",
+          "pmc": "PMC9409312",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Antimicrobial Peptides with Anti-Candida Activity."
+        },
+        {
+          "pmid": "34439875",
+          "year": "2021",
+          "pmc": "PMC8391865",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Review"
+          ],
+          "title": "Histatin 5 Metallopeptides and Their Potential against Candida albicans Pathogenicity and Drug Resistance."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"antifungal peptide\"[tiab] OR \"antifungal peptides\"[tiab] OR (\"antimicrobial peptide\"[tiab] AND \"Candida albicans\"[tiab])) AND (\"Candida albicans\"[tiab] OR \"Candida albicans\"[mh])) AND 2021/01/01:2024/12/31[dp] AND English[la] NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "(((TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:antifungal OR ABSTRACT:antifungal OR TITLE:antimicrobial OR ABSTRACT:antimicrobial)) AND (TITLE:\"Candida albicans\" OR ABSTRACT:\"Candida albicans\" OR TITLE:\"C. albicans\" OR ABSTRACT:\"C. albicans\")) AND PUB_YEAR:[2021 TO 2024] AND (LANG:eng OR LANG:en) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 149,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 324,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q15",
+      "category": "C_temporal_pubtype_oa",
+      "title": "Title-restricted search (>=2019) on antimicrobial peptide nanoparticle conjugates",
+      "prompt": "Find research articles published since 2019 in which both antimicrobial peptide (or peptides) and nanoparticle (or nanoparticles) appear explicitly in the article title, excluding review papers.",
+      "seed_pmids": [
+        "36458466",
+        "34964948",
+        "37774026",
+        "39458577",
+        "37336371"
+      ],
+      "trap_pmids": [
+        "35432230",
+        "31717337",
+        "28892365",
+        "40642884"
+      ],
+      "seeds": [
+        {
+          "pmid": "36458466",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Antimicrobial peptide-grafted PLGA-PEG nanoparticles to fight bacterial wound infections."
+        },
+        {
+          "pmid": "34964948",
+          "year": "2022",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Evaluation Study",
+            "Journal Article"
+          ],
+          "title": "Gold nanoparticle-DNA aptamer-assisted delivery of antimicrobial peptide effectively inhibits Acinetobacter baumannii infection in mice."
+        },
+        {
+          "pmid": "37774026",
+          "year": "2023",
+          "pmc": "PMC10541502",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Gut-targeted nanoparticles deliver specifically targeted antimicrobial peptides against Clostridium perfringens infections."
+        },
+        {
+          "pmid": "39458577",
+          "year": "2024",
+          "pmc": "PMC11510178",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Antimicrobial Peptide Octoprohibitin-Encapsulated Chitosan Nanoparticles Enhanced Antibacterial Activity against Acinetobacter baumannii."
+        },
+        {
+          "pmid": "37336371",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Rational design of antimicrobial peptide conjugated graphene-silver nanoparticle loaded chitosan wound dressing."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "35432230",
+          "year": "2022",
+          "pmc": "PMC9009044",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Targeting Multidrug Resistance With Antimicrobial Peptide-Decorated Nanoparticles and Polymers."
+        },
+        {
+          "pmid": "31717337",
+          "year": "2019",
+          "pmc": "PMC6920925",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Advances in Lipid and Metal Nanoparticles for Antimicrobial Peptide Delivery."
+        },
+        {
+          "pmid": "28892365",
+          "year": "2017",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Recent Developments in Antimicrobial-Peptide-Conjugated Gold Nanoparticles."
+        },
+        {
+          "pmid": "40642884",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Harnessing antimicrobial peptide-functionalized nanoparticles: a perspective on experimental and computational strategies to combat antibiotic resistance."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"antimicrobial peptide\"[ti] OR \"antimicrobial peptides\"[ti]) AND (\"nanoparticle\"[ti] OR \"nanoparticles\"[ti])) AND 2019/01/01:2026/12/31[dp] NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"antimicrobial peptide\" OR TITLE:\"antimicrobial peptides\") AND (TITLE:nanoparticle OR TITLE:nanoparticles)) AND PUB_YEAR:[2019 TO 2026] NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 83,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 93,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q16",
+      "category": "D_trap_exclusion",
+      "title": "Wet-lab synthesized & MIC-tested AMPs vs purely computational prediction",
+      "prompt": "Find wet-lab experimental studies where novel antimicrobial peptides were synthesized and tested by MIC assay against Gram-positive or Gram-negative bacteria, filtering out review articles and purely in silico / database-curation studies.",
+      "seed_pmids": [
+        "40426491",
+        "40992043",
+        "30540905",
+        "23877962",
+        "35931657"
+      ],
+      "trap_pmids": [
+        "26602694",
+        "35298806",
+        "39850516",
+        "37317103",
+        "39927895"
+      ],
+      "seeds": [
+        {
+          "pmid": "40426491",
+          "year": "2025",
+          "pmc": "PMC12108418",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Broad-Spectrum Gramicidin S Derivatives with Potent Activity Against Multidrug-Resistant Gram-Negative ESKAPE Pathogens."
+        },
+        {
+          "pmid": "40992043",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Non-steroidal anti-inflammatory drugs conjugated ultra-short Peptidomimetics as potent Antibacterials against methicillin resistant S. aureus with anti-inflammatory activity."
+        },
+        {
+          "pmid": "30540905",
+          "year": "2019",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Structure-Activity Relationships of the Bacteriocin Bactofencin A and Its Interaction with the Bacterial Membrane."
+        },
+        {
+          "pmid": "23877962",
+          "year": "2014",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Design and activity of novel lactoferrampin analogues against O157:H7 enterohemorrhagic Escherichia coli."
+        },
+        {
+          "pmid": "35931657",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Synergistic effects of short peptides and antibiotics against bacterial and fungal strains."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "26602694",
+          "year": "2016",
+          "pmc": "PMC4702905",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "APD3: the antimicrobial peptide database as a tool for research and education."
+        },
+        {
+          "pmid": "35298806",
+          "year": "2022",
+          "pmc": "PMC9126312",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Machine Learning Prediction of Antimicrobial Peptides."
+        },
+        {
+          "pmid": "39850516",
+          "year": "2024",
+          "pmc": "PMC11756916",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Machine learning for antimicrobial peptide identification and design."
+        },
+        {
+          "pmid": "37317103",
+          "year": "2023",
+          "pmc": "PMC10223199",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Advances in Antimicrobial Peptide Discovery via Machine Learning and Delivery via Nanotechnology."
+        },
+        {
+          "pmid": "39927895",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Deep Learning for Antimicrobial Peptides: Computational Models and Databases."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "(((\"peptide\"[tiab] OR \"peptides\"[tiab] OR \"peptidomimetics\"[tiab]) AND (\"antimicrobial\"[tiab] OR \"antibacterial\"[tiab])) AND (\"synthesized\"[tiab] OR \"synthesised\"[tiab] OR \"solid-phase\"[tiab] OR \"solid phase\"[tiab] OR \"synthesis\"[tiab]) AND (\"MIC\"[tiab] OR \"MICs\"[tiab] OR \"minimum inhibitory concentration\"[tiab] OR \"minimum inhibitory concentrations\"[tiab] OR \"minimal inhibitory concentration\"[tiab]) AND (\"Staphylococcus aureus\"[tiab] OR \"S. aureus\"[tiab] OR \"Escherichia coli\"[tiab] OR \"E. coli\"[tiab] OR \"Listeria monocytogenes\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt] OR \"in silico\"[ti] OR \"database\"[ti])",
+        "europepmc_query": "(((TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides OR TITLE:peptidomimetics OR ABSTRACT:peptidomimetics) AND (TITLE:antimicrobial OR ABSTRACT:antimicrobial OR TITLE:antibacterial OR ABSTRACT:antibacterial)) AND (TITLE:synthesized OR ABSTRACT:synthesized OR TITLE:synthesised OR ABSTRACT:synthesised OR TITLE:\"solid-phase\" OR ABSTRACT:\"solid-phase\" OR TITLE:\"solid phase\" OR ABSTRACT:\"solid phase\" OR TITLE:synthesis OR ABSTRACT:synthesis) AND (TITLE:MIC OR ABSTRACT:MIC OR TITLE:MICs OR ABSTRACT:MICs OR TITLE:\"minimum inhibitory concentration\" OR ABSTRACT:\"minimum inhibitory concentration\" OR TITLE:\"minimum inhibitory concentrations\" OR ABSTRACT:\"minimum inhibitory concentrations\" OR TITLE:\"minimal inhibitory concentration\" OR ABSTRACT:\"minimal inhibitory concentration\") AND (TITLE:\"Staphylococcus aureus\" OR ABSTRACT:\"Staphylococcus aureus\" OR TITLE:\"S. aureus\" OR ABSTRACT:\"S. aureus\" OR TITLE:\"Escherichia coli\" OR ABSTRACT:\"Escherichia coli\" OR TITLE:\"E. coli\" OR ABSTRACT:\"E. coli\" OR TITLE:\"Listeria monocytogenes\" OR ABSTRACT:\"Listeria monocytogenes\")) NOT (PUB_TYPE:\"Review\" OR TITLE:\"in silico\" OR TITLE:database OR TITLE:\"machine learning\" OR TITLE:\"deep learning\")",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 484,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 472,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q17",
+      "category": "D_trap_exclusion",
+      "title": "Amelogenin / self-assembling P11-4 peptides for enamel remineralization",
+      "prompt": "Find experimental studies on amelogenin-derived peptides (such as QP5) or self-assembling P11-4 peptides for dental enamel remineralization, excluding general reviews.",
+      "seed_pmids": [
+        "39037455",
+        "36755789",
+        "39252060",
+        "40139423",
+        "37848117"
+      ],
+      "trap_pmids": [
+        "37408341",
+        "34940044",
+        "31910415",
+        "35897363"
+      ],
+      "seeds": [
+        {
+          "pmid": "39037455",
+          "year": "2024",
+          "pmc": "PMC11263456",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Randomized Controlled Trial",
+            "Comparative Study"
+          ],
+          "title": "Evaluation of the remineralization potential of self-assembling peptide P11-4 with fluoride compared to fluoride varnish in the management of incipient carious lesions: a randomized controlled clinical trial."
+        },
+        {
+          "pmid": "36755789",
+          "year": "2023",
+          "pmc": "PMC9899998",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Recombinant amelogenin peptide TRAP promoting remineralization of early enamel caries: An in vitro study."
+        },
+        {
+          "pmid": "39252060",
+          "year": "2024",
+          "pmc": "PMC11384721",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Morphological study of remineralization of the eroded enamel lesions by tyrosine-rich amelogenin peptide."
+        },
+        {
+          "pmid": "40139423",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Comparative Study",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "In-vitro comparative study for three different strategies to treat enamel demineralized white spot lesion."
+        },
+        {
+          "pmid": "37848117",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Unveiling the mechanism of an amelogenin-derived peptide in promoting enamel biomimetic remineralization."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "37408341",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Scoping Review"
+          ],
+          "title": "Dental caries prevention in pediatric patients with molar incisor hypomineralization: a scoping review."
+        },
+        {
+          "pmid": "34940044",
+          "year": "2021",
+          "pmc": "PMC8700643",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Minimally Invasive Therapies for the Management of Dental Caries-A Literature Review."
+        },
+        {
+          "pmid": "31910415",
+          "year": "2020",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Systematic Review",
+            "Journal Article"
+          ],
+          "title": "How to Intervene in the Caries Process: Early Childhood Caries - A Systematic Review."
+        },
+        {
+          "pmid": "35897363",
+          "year": "2022",
+          "pmc": "PMC9331268",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Randomized Controlled Trial",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Is Silver Diamine Fluoride Effective in Arresting Enamel Caries? A Randomized Clinical Trial."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"amelogenin\"[tiab] OR \"P11-4\"[tiab] OR \"QP5\"[tiab]) AND (\"peptide\"[tiab] OR \"peptides\"[tiab]) AND (\"enamel\"[tiab] OR \"caries\"[tiab]) AND (\"remineralization\"[tiab] OR \"remineralizing\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:amelogenin OR ABSTRACT:amelogenin OR TITLE:\"P11-4\" OR ABSTRACT:\"P11-4\" OR TITLE:QP5 OR ABSTRACT:QP5) AND (TITLE:peptide OR ABSTRACT:peptide OR TITLE:peptides OR ABSTRACT:peptides) AND (TITLE:enamel OR ABSTRACT:enamel OR TITLE:caries OR ABSTRACT:caries) AND (TITLE:remineralization OR ABSTRACT:remineralization OR TITLE:remineralizing OR ABSTRACT:remineralizing)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 81,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 75,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q18",
+      "category": "D_trap_exclusion",
+      "title": "Stapled or macrocyclic peptides inhibiting p53-MDM2 interaction",
+      "prompt": "Find experimental studies characterizing stapled or macrocyclic peptides that inhibit the p53-MDM2 or p53-MDMX protein-protein interaction (with binding or cellular assay data), excluding reviews.",
+      "seed_pmids": [
+        "41138151",
+        "36185610",
+        "34977581",
+        "39754310",
+        "42189874"
+      ],
+      "trap_pmids": [
+        "32944629",
+        "24286312",
+        "28714398",
+        "36338723"
+      ],
+      "seeds": [
+        {
+          "pmid": "41138151",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "64Cu-Labeled Stapled Peptide-Based Radiopharmaceuticals Targeting MDM2/MDMX for Pan-p53 Tumors."
+        },
+        {
+          "pmid": "36185610",
+          "year": "2022",
+          "pmc": "PMC9516243",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Design of stapled peptide-based PROTACs for MDM2/MDMX atypical degradation and tumor suppression."
+        },
+        {
+          "pmid": "34977581",
+          "year": "2021",
+          "pmc": "PMC8637822",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Discovery, X-ray structure and CPP-conjugation enabled uptake of p53/MDM2 macrocyclic peptide inhibitors."
+        },
+        {
+          "pmid": "39754310",
+          "year": "2025",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Exploring the Effect of Hydrocarbon Cross-Linkers on the Structure and Binding of Stapled p53 Peptides."
+        },
+        {
+          "pmid": "42189874",
+          "year": "2026",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Clinical Trial, Phase I",
+            "Journal Article",
+            "Multicenter Study"
+          ],
+          "title": "A First-in-Pediatric Study of ALRN-6924, a Novel Stapled-Peptide Dual MDM2/MDMX Inhibitor, for Children with Advanced Hematologic and Solid Malignancies."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "32944629",
+          "year": "2020",
+          "pmc": "PMC7469437",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Translation control can shape TP53-dependent cell fate."
+        },
+        {
+          "pmid": "24286312",
+          "year": "2014",
+          "pmc": "PMC4163890",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Nutlin-3 downregulates p53 phosphorylation on serine392 and induces apoptosis in hepatocellular carcinoma cells."
+        },
+        {
+          "pmid": "28714398",
+          "year": "2018",
+          "pmc": "PMC5769085",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Nutlin-3, A p53-Mdm2 Antagonist for Nasopharyngeal Carcinoma Treatment."
+        },
+        {
+          "pmid": "36338723",
+          "year": "2022",
+          "pmc": "PMC9632280",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "MDM2 inhibitors-mediated disruption of mitochondrial metabolism: A novel therapeutic strategy for retinoblastoma."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"stapled peptide\"[tiab] OR \"stapled peptides\"[tiab] OR \"macrocyclic peptide\"[tiab] OR \"hydrocarbon-stapled\"[tiab]) AND (\"p53\"[tiab] AND (\"MDM2\"[tiab] OR \"MDMX\"[tiab] OR \"MDM4\"[tiab]))) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:\"stapled peptide\" OR ABSTRACT:\"stapled peptide\" OR TITLE:\"stapled peptides\" OR ABSTRACT:\"stapled peptides\" OR TITLE:\"macrocyclic peptide\" OR ABSTRACT:\"macrocyclic peptide\" OR TITLE:\"hydrocarbon-stapled\" OR ABSTRACT:\"hydrocarbon-stapled\") AND ((TITLE:p53 OR ABSTRACT:p53) AND (TITLE:MDM2 OR ABSTRACT:MDM2 OR TITLE:MDMX OR ABSTRACT:MDMX))) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 71,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 71,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q19",
+      "category": "D_trap_exclusion",
+      "title": "Nisin lantibiotic peptide antibacterial activity vs Listeria monocytogenes",
+      "prompt": "Find experimental studies evaluating the bacteriocin/lantibiotic peptide nisin against Listeria monocytogenes (MIC, growth inhibition, or membrane action), excluding reviews.",
+      "seed_pmids": [
+        "26783172",
+        "38896287",
+        "39056486",
+        "22329855",
+        "39593960"
+      ],
+      "trap_pmids": [
+        "17614151",
+        "40918480",
+        "36737951",
+        "15083740"
+      ],
+      "seeds": [
+        {
+          "pmid": "26783172",
+          "year": "2009",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Listeria monocytogenes' Step-Like Response to Sub-Lethal Concentrations of Nisin."
+        },
+        {
+          "pmid": "38896287",
+          "year": "2024",
+          "pmc": "PMC11186933",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Bacteriocins attenuate Listeria monocytogenes-induced intestinal barrier dysfunction and inflammatory response."
+        },
+        {
+          "pmid": "39056486",
+          "year": "2024",
+          "pmc": "PMC11659795",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Quantification of nisin concentration from fluorescence-based antimicrobial activity assay using Bayesian calibration."
+        },
+        {
+          "pmid": "22329855",
+          "year": "2012",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Enhanced antimicrobial activity of nisin-loaded liposomal nanoparticles against foodborne pathogens."
+        },
+        {
+          "pmid": "39593960",
+          "year": "2024",
+          "pmc": "PMC11592910",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Inhibitory Effect of DNase-Chitosan-Nisin Nanoparticles on Cell Viability, Motility, and Spatial Structures of Listeria monocytogenes Biofilms."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "17614151",
+          "year": "2007",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Bacteriocin-based strategies for food biopreservation."
+        },
+        {
+          "pmid": "40918480",
+          "year": "2025",
+          "pmc": "PMC12408425",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Endolysin-based biocontrol strategies against Listeria monocytogenes in food: A comprehensive review."
+        },
+        {
+          "pmid": "36737951",
+          "year": "2023",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "A review of potential antibacterial activities of nisin against Listeria monocytogenes: the combined use of nisin shows more advantages than single use."
+        },
+        {
+          "pmid": "15083740",
+          "year": "2004",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Review"
+          ],
+          "title": "Antimicrobial edible films and coatings."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"nisin\"[tiab] OR \"Nisin\"[mh]) AND (\"Listeria monocytogenes\"[tiab] OR \"Listeria monocytogenes\"[mh]) AND (\"MIC\"[tiab] OR \"antibacterial\"[tiab] OR \"antimicrobial\"[tiab] OR \"inhibition\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt])",
+        "europepmc_query": "((TITLE:nisin OR ABSTRACT:nisin) AND (TITLE:\"Listeria monocytogenes\" OR ABSTRACT:\"Listeria monocytogenes\") AND (TITLE:MIC OR ABSTRACT:MIC OR TITLE:antibacterial OR ABSTRACT:antibacterial OR TITLE:antimicrobial OR ABSTRACT:antimicrobial OR TITLE:inhibition OR ABSTRACT:inhibition)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 335,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 409,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    },
+    {
+      "id": "q20",
+      "category": "D_trap_exclusion",
+      "title": "HIV-1 TAT cell-penetrating peptide for cargo delivery (excluding Tat virology)",
+      "prompt": "Find original experimental studies using the short HIV-1 TAT cell-penetrating peptide (e.g., TAT peptide / GRKKRRQRRR / TAT47-57) to deliver proteins, nanoparticles, or nucleic acids into cells, excluding reviews and HIV viral transcription/LTR transactivation studies.",
+      "seed_pmids": [
+        "34766295",
+        "20038937",
+        "40676698",
+        "32247937",
+        "36304926"
+      ],
+      "trap_pmids": [
+        "40361117",
+        "32784426",
+        "40402245",
+        "24742347"
+      ],
+      "seeds": [
+        {
+          "pmid": "34766295",
+          "year": "2022",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Protein Delivery by PTDs/CPPs."
+        },
+        {
+          "pmid": "20038937",
+          "year": "2009",
+          "pmc": "PMC3149971",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't",
+            "Video-Audio Media"
+          ],
+          "title": "Engineering cell-permeable protein."
+        },
+        {
+          "pmid": "40676698",
+          "year": "2025",
+          "pmc": "PMC12273004",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Lactic acid bacteria as microbial cell factories for the in vivo delivery of therapeutic proteins as secretable TAT fusion products."
+        },
+        {
+          "pmid": "32247937",
+          "year": "2020",
+          "pmc": "",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, Non-U.S. Gov't"
+          ],
+          "title": "Catcher in the rel: Nanoparticles-antibody conjugate as NF-κB nuclear translocation blocker."
+        },
+        {
+          "pmid": "36304926",
+          "year": "2022",
+          "pmc": "PMC9595596",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "Delivery of the selenoprotein thioredoxin reductase 1 to mammalian cells."
+        }
+      ],
+      "traps": [
+        {
+          "pmid": "40361117",
+          "year": "2025",
+          "pmc": "PMC12070685",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "RYBP promotes HIV-1 latency through promoting H2AK119ub and decreasing H3K4me3."
+        },
+        {
+          "pmid": "32784426",
+          "year": "2020",
+          "pmc": "PMC7472175",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural",
+            "Review"
+          ],
+          "title": "Efficient Non-Epigenetic Activation of HIV Latency through the T-Cell Receptor Signalosome."
+        },
+        {
+          "pmid": "40402245",
+          "year": "2025",
+          "pmc": "PMC12130862",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article"
+          ],
+          "title": "BRD9 functions as an HIV-1 latency regulatory factor."
+        },
+        {
+          "pmid": "24742347",
+          "year": "2014",
+          "pmc": "PMC4036831",
+          "langs": [
+            "eng"
+          ],
+          "pub_types": [
+            "Journal Article",
+            "Research Support, N.I.H., Extramural"
+          ],
+          "title": "HIV-1 Tat second exon limits the extent of Tat-mediated modulation of interferon-stimulated genes in antigen presenting cells."
+        }
+      ],
+      "oracle": {
+        "pubmed_query": "((\"TAT peptide\"[tiab] OR \"TAT-CPP\"[tiab] OR \"HIV-1 TAT\"[tiab] OR \"GRKKRRQRRR\"[tiab] OR \"TAT47-57\"[tiab] OR \"trans-activator of transcription\"[tiab] OR \"transactivator of transcription\"[tiab]) AND (\"cell-penetrating\"[tiab] OR \"cell penetrating\"[tiab] OR \"protein transduction\"[tiab] OR \"transducing\"[tiab] OR \"delivery\"[tiab] OR \"cellular uptake\"[tiab] OR \"intracellular\"[tiab])) NOT (\"Review\"[pt] OR \"Meta-Analysis\"[pt] OR \"Editorial\"[pt] OR \"LTR transactivation\"[tiab])",
+        "europepmc_query": "((TITLE:\"TAT peptide\" OR ABSTRACT:\"TAT peptide\" OR TITLE:\"TAT-CPP\" OR ABSTRACT:\"TAT-CPP\" OR TITLE:\"HIV-1 TAT\" OR ABSTRACT:\"HIV-1 TAT\" OR TITLE:GRKKRRQRRR OR ABSTRACT:GRKKRRQRRR OR TITLE:\"trans-activator of transcription\" OR ABSTRACT:\"trans-activator of transcription\" OR TITLE:\"transactivator of transcription\" OR ABSTRACT:\"transactivator of transcription\") AND (TITLE:\"cell-penetrating\" OR ABSTRACT:\"cell-penetrating\" OR TITLE:\"cell penetrating\" OR ABSTRACT:\"cell penetrating\" OR TITLE:\"protein transduction\" OR ABSTRACT:\"protein transduction\" OR TITLE:transducing OR ABSTRACT:transducing OR TITLE:delivery OR ABSTRACT:delivery OR TITLE:\"cellular uptake\" OR ABSTRACT:\"cellular uptake\" OR TITLE:intracellular OR ABSTRACT:intracellular)) NOT PUB_TYPE:\"Review\"",
+        "pubmed_verified": {
+          "valid": true,
+          "hit_count": 1225,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        },
+        "europepmc_verified": {
+          "valid": true,
+          "hit_count": 1264,
+          "seed_recall": 1.0,
+          "seed_hits": 5,
+          "trap_exclusion_rate": 1.0,
+          "trap_hits": 0,
+          "api_errors": [],
+          "dialect_errors": []
+        }
+      },
+      "sanity_bounds": {
+        "min_hits": 1,
+        "max_hits": 25000
+      }
+    }
+  ]
+}

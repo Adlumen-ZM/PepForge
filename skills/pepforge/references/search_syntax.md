@@ -14,7 +14,7 @@ PubMed/NCBI E-utilities and Europe PMC accept different field syntax. A query th
 | Publication type | `"Review"[pt]` | `PUB_TYPE:"Review"` |
 | Publication year | `2020:2025[dp]` | `PUB_YEAR:2024` or `PUB_YEAR:[2020 TO 2025]` |
 | Exact date range | `2020/01/01:2025/12/31[dp]` | `FIRST_PDATE:[2020-01-01 TO 2025-12-31]` |
-| Language | `English[la]` | `LANG:en` |
+| Language | `English[la]` | `LANG:eng` or `(LANG:eng OR LANG:en)` (never bare `LANG:en` — MEDLINE uses `eng`) |
 | Author / journal | `Smith J[au]`, `"Journal Name"[ta]` | `AUTH:"Smith J"`, `JOURNAL:"Journal Name"` |
 | Open access / full text | `"pubmed pmc"[sb]` or `"free full text"[filter]` (never `"pmc open access"[filter]`) | `OPEN_ACCESS:y`, `HAS_FT:y` |
 | Has abstract | `hasabstract[text]` | Not a standard field; omit |
@@ -84,7 +84,7 @@ FIRST_PDATE:[2020-01-01 TO 2025-12-31]
 AUTH:"Smith J"
 JOURNAL:"Peptide Science"
 PUB_TYPE:"Review"
-LANG:en
+LANG:eng
 OPEN_ACCESS:y
 HAS_FT:y
 EXT_ID:12345678 AND SRC:MED
@@ -103,23 +103,24 @@ A complete Europe PMC draft:
 (TITLE:"LL-37" OR ABSTRACT:"LL-37" OR TITLE:"cathelicidin" OR ABSTRACT:"cathelicidin")
 AND (TITLE:"biofilm" OR ABSTRACT:"biofilm")
 AND PUB_YEAR:[2020 TO 2025]
-AND LANG:en
+AND LANG:eng
 AND OPEN_ACCESS:y
 ```
 
-Lowercase `and`, `or`, `not`, and `to` are not Boolean operators in Europe PMC; they are treated as literal text. Write them in uppercase.
+Lowercase `and`, `or`, `not`, and `to` are not Boolean operators in Europe PMC; they are treated as literal text. Write them in uppercase. Also prefer `LANG:eng` (or `(LANG:eng OR LANG:en)`) for English filtering: pure MEDLINE records in Europe PMC use 3-letter `eng`, so `LANG:en` alone silently drops non-open-access MEDLINE hits.
 
 ## 4. Boolean structure and acronym disambiguation
 
 - **Uppercase operators.** Write `AND`, `OR`, `NOT`, and `TO`. The validator reports lowercase operators as dialect errors.
 - **Parenthesize every `OR` group** before combining it with `AND` or `NOT`: `(A OR B) AND (C OR D)`, not `A OR B AND C OR D`.
-- **Do not drop ambiguous 2-4 letter acronyms.** Pair each acronym with a full term or clear context on first use. `AMP` can mean antimicrobial peptide or adenosine monophosphate; `CPP` can mean cell-penetrating peptide or another concept; `BBB` can mean blood-brain barrier; `TAT`, `CMP`, and `RGD` also have multiple readings. Use an explicit `OR` expansion:
+- **Never leave an ambiguous 2–4 letter acronym unqualified or as a bare `OR` branch.** Short acronyms (`AMP`, `CPP`, `BBB`, `CMP`, `CBP`, `TAT`, `RGD`, etc.) have heavy cross-field homonyms (e.g., `AMP` = adenosine monophosphate vs antimicrobial peptide; `CMP`/`CBP` = kinase/transcription cofactors; `TAT` = thematic apperception test). Putting a bare acronym inside an `OR` clause (`("AMP"[tiab] OR "antimicrobial peptide"[tiab])`) still matches all homonymous papers and wrecks precision. Instead, prefer the unambiguous full term alone, qualify the acronym with `AND` domain context, or use an unambiguous multi-word/hyphenated phrase:
 
 ```text
-("AMP"[tiab] OR "antimicrobial peptide"[tiab])
-("CPP"[tiab] OR "cell-penetrating peptide"[tiab])
-("BBB"[tiab] OR "blood-brain barrier"[tiab])
-("RGD"[tiab] OR "Arg-Gly-Asp"[tiab])
+Good: "antimicrobial peptide"[tiab] OR "antimicrobial peptides"[tiab]
+Good: ("CPP"[tiab] AND ("membrane translocation"[tiab] OR "intracellular delivery"[tiab])) OR "cell-penetrating peptide"[tiab]
+Good: ("RGD peptide"[tiab] OR "Arg-Gly-Asp"[tiab])
+Bad:  ("AMP"[tiab] OR "antimicrobial peptide"[tiab])
+Bad:  ("BBB"[tiab] OR "blood-brain barrier"[tiab])
 ```
 
 - **Avoid long quoted phrases** unless exact phrase matching is required. A quoted five- or six-word phrase can suppress valid variants; prefer two or three distinctive words joined with `AND`.
