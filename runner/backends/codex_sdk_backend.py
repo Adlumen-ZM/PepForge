@@ -219,6 +219,7 @@ class CodexSDKBackend(AgentBackend):
                 "plugins = false",
                 "remote_plugin = false",
                 "apps = false",
+                "code_mode = false",
                 "",
                 "[memories]",
                 "no_memories_if_mcp_or_web_search = true",
