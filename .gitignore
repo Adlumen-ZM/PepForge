@@ -1,0 +1,28 @@
+# Python / uv / local envs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.uv_cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Host-installed agent skill copies at repo root (never commit; allow docker/profiles/*)
+/.claude/
+/.agents/
+/.codex/
+
+# Large artifacts & runtime outputs
+cache/
+runs/
+dist/
+*.db
+*.sqlite
+*.sqlite3
+*.log

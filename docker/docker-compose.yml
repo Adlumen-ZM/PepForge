@@ -1,0 +1,36 @@
+services:
+  runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: pepforge-runner:v0.1.0
+    working_dir: /tmp/work
+    mem_limit: 2g
+    memswap_limit: 4g
+    cpus: "2.0"
+    pids_limit: 256
+    stdin_open: true
+    tty: true
+    environment:
+      - PEPFORGE_PROFILE=${PEPFORGE_PROFILE:-blank}
+      - PEPFORGE_DB_PATH=/run/pepforge.db
+      - PEPFORGE_CACHE_DIR=/cache
+    volumes:
+      # Read-only profile template; never mount host ~/.claude or ~/.codex.
+      - ./profiles/${PEPFORGE_PROFILE:-blank}:/templates/profile:ro
+      # Single writable experiment archive volume (isolated per RUN_ID).
+      - ../runs/${PEPFORGE_RUN_ID:-dev_smoke}:/run:rw
+
+  # Optional sidecar only needed when Codex hits endpoints without /v1/responses.
+  proxy:
+    image: python:3.11-slim-bookworm
+    profiles: ["proxy"]
+    working_dir: /tmp
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ./proxy:/etc/litellm:ro
+    command: >
+      sh -c "pip install --no-cache-dir 'litellm[proxy]==1.113.0' &&
+      litellm --config /etc/litellm/config.yaml --host 0.0.0.0 --port 4000"

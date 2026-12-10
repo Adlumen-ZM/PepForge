@@ -1,0 +1,8 @@
+# Restrict Docker build context so runs/, cache/, benchmarks/, secrets, and .git never enter image layers.
+*
+!pyproject.toml
+!uv.lock
+!docker/
+docker/*
+!docker/Dockerfile
+!docker/entrypoint.sh

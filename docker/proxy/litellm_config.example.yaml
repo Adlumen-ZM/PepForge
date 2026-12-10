@@ -1,0 +1,9 @@
+# Optional LiteLLM proxy sidecar configuration template.
+# Copy to docker/proxy/config.yaml only when Codex requires protocol translation
+# from /v1/responses to an upstream /v1/chat/completions endpoint.
+model_list:
+  - model_name: codex-target
+    litellm_params:
+      model: openai/your-model-id
+      api_base: os.environ/OPENAI_UPSTREAM_BASE_URL
+      api_key: os.environ/OPENAI_UPSTREAM_API_KEY
