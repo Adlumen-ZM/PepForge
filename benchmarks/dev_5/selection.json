@@ -1,0 +1,65 @@
+{
+  "split": "dev_5",
+  "synthetic": true,
+  "status": "synthetic_placeholders",
+  "schema_version": "1.0.0",
+  "host_only": true,
+  "purpose": "Five-paper development manifest for schema and loader checks only; these are not biomedical publications.",
+  "curation_instructions": [
+    "Replace every synthetic paper and every linked gold record together when real development papers are selected.",
+    "A human curator must verify each replacement paper in PubMed, copy its real PMID exactly as a digit string, and verify that title and bibliographic metadata match that exact PMID.",
+    "Never fit a number into the pmid field as a placeholder and never infer a PMID from a title. These synthetic entries deliberately contain no pmid or doi fields.",
+    "After human curation and independent review, set synthetic to false and status to curated_dev; retain unchanged synthetic records only in a separate synthetic fixture.",
+    "Keep curated papers, PMIDs, gold answers, and scoring metadata on the host; never copy this manifest or gold_standard.json into skills/pepforge/ or an agent-visible runner workspace."
+  ],
+  "paper_schema": {
+    "paper_id": "Stable split-local string identifier.",
+    "title": "Paper title; prefixed [SYNTHETIC] until replaced by a human-curated source.",
+    "curation_state": "synthetic_placeholder or human_verified.",
+    "expected_record_ids": "Record identifiers expected in the matching host-only gold standard.",
+    "pmid_after_real_curation": "Optional digit string, present only after verification against PubMed; never a fabricated placeholder.",
+    "doi_after_real_curation": "Optional normalized DOI, present only after verification against the selected paper."
+  },
+  "papers": [
+    {
+      "paper_id": "dev-synth-paper-01",
+      "title": "[SYNTHETIC] Placeholder antimicrobial peptide assay paper 01",
+      "curation_state": "synthetic_placeholder",
+      "expected_record_ids": [
+        "dev-synth-rec-001"
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-02",
+      "title": "[SYNTHETIC] Placeholder peptide binding assay paper 02",
+      "curation_state": "synthetic_placeholder",
+      "expected_record_ids": [
+        "dev-synth-rec-002"
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-03",
+      "title": "[SYNTHETIC] Placeholder peptide stability assay paper 03",
+      "curation_state": "synthetic_placeholder",
+      "expected_record_ids": [
+        "dev-synth-rec-003"
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-04",
+      "title": "[SYNTHETIC] Placeholder peptide safety assay paper 04",
+      "curation_state": "synthetic_placeholder",
+      "expected_record_ids": [
+        "dev-synth-rec-004"
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-05",
+      "title": "[SYNTHETIC] Placeholder peptide carrier assay paper 05",
+      "curation_state": "synthetic_placeholder",
+      "expected_record_ids": [
+        "dev-synth-rec-005"
+      ]
+    }
+  ]
+}

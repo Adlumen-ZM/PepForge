@@ -1,0 +1,223 @@
+{
+  "synthetic": true,
+  "fixture_version": "1.0.0",
+  "decision_rule_documentation": "predicted_relevant is an independent offline binary label; screen_score is used only for ranking, with descending score and ascending id tie-breaks.",
+  "expected_confusion": {
+    "TP": 19,
+    "FP": 3,
+    "TN": 7,
+    "FN": 1
+  },
+  "records": [
+    {
+      "id": "syn-r01",
+      "relevant": true,
+      "screen_score": 0.99,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r01"
+    },
+    {
+      "id": "syn-n01",
+      "relevant": false,
+      "screen_score": 0.98,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] False-positive screening record n01"
+    },
+    {
+      "id": "syn-r02",
+      "relevant": true,
+      "screen_score": 0.97,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r02"
+    },
+    {
+      "id": "syn-r03",
+      "relevant": true,
+      "screen_score": 0.96,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r03"
+    },
+    {
+      "id": "syn-n02",
+      "relevant": false,
+      "screen_score": 0.95,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n02"
+    },
+    {
+      "id": "syn-r04",
+      "relevant": true,
+      "screen_score": 0.94,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r04"
+    },
+    {
+      "id": "syn-r05",
+      "relevant": true,
+      "screen_score": 0.93,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r05"
+    },
+    {
+      "id": "syn-n03",
+      "relevant": false,
+      "screen_score": 0.92,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] False-positive screening record n03"
+    },
+    {
+      "id": "syn-r06",
+      "relevant": true,
+      "screen_score": 0.91,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r06"
+    },
+    {
+      "id": "syn-r07",
+      "relevant": true,
+      "screen_score": 0.90,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r07"
+    },
+    {
+      "id": "syn-r08",
+      "relevant": true,
+      "screen_score": 0.89,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r08"
+    },
+    {
+      "id": "syn-n04",
+      "relevant": false,
+      "screen_score": 0.88,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n04"
+    },
+    {
+      "id": "syn-r09",
+      "relevant": true,
+      "screen_score": 0.87,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r09"
+    },
+    {
+      "id": "syn-r10",
+      "relevant": true,
+      "screen_score": 0.86,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r10"
+    },
+    {
+      "id": "syn-n05",
+      "relevant": false,
+      "screen_score": 0.85,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] False-positive screening record n05"
+    },
+    {
+      "id": "syn-r11",
+      "relevant": true,
+      "screen_score": 0.84,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r11"
+    },
+    {
+      "id": "syn-r12",
+      "relevant": true,
+      "screen_score": 0.83,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r12"
+    },
+    {
+      "id": "syn-r13",
+      "relevant": true,
+      "screen_score": 0.82,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r13"
+    },
+    {
+      "id": "syn-n06",
+      "relevant": false,
+      "screen_score": 0.81,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n06"
+    },
+    {
+      "id": "syn-r14",
+      "relevant": true,
+      "screen_score": 0.80,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r14"
+    },
+    {
+      "id": "syn-r15",
+      "relevant": true,
+      "screen_score": 0.79,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r15"
+    },
+    {
+      "id": "syn-r16",
+      "relevant": true,
+      "screen_score": 0.78,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r16"
+    },
+    {
+      "id": "syn-r17",
+      "relevant": true,
+      "screen_score": 0.77,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r17"
+    },
+    {
+      "id": "syn-n07",
+      "relevant": false,
+      "screen_score": 0.76,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n07"
+    },
+    {
+      "id": "syn-r18",
+      "relevant": true,
+      "screen_score": 0.75,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r18"
+    },
+    {
+      "id": "syn-r19",
+      "relevant": true,
+      "screen_score": 0.74,
+      "predicted_relevant": true,
+      "title": "[SYNTHETIC] Relevant screening record r19"
+    },
+    {
+      "id": "syn-n08",
+      "relevant": false,
+      "screen_score": 0.73,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n08"
+    },
+    {
+      "id": "syn-r20",
+      "relevant": true,
+      "screen_score": 0.36,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] False-negative screening record r20"
+    },
+    {
+      "id": "syn-n09",
+      "relevant": false,
+      "screen_score": 0.22,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n09"
+    },
+    {
+      "id": "syn-n10",
+      "relevant": false,
+      "screen_score": 0.11,
+      "predicted_relevant": false,
+      "title": "[SYNTHETIC] True-negative screening record n10"
+    }
+  ]
+}

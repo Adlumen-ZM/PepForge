@@ -1,0 +1,91 @@
+{
+  "synthetic": true,
+  "fixture_version": "1.0.0",
+  "purpose": "Offline SVR boolean-syntax validation only; no query denotes a known result set or citation.",
+  "queries": [
+    {
+      "id": "svr_syntax_001",
+      "query": "TITLE_ABS:(antimicrobial AND peptide)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_002",
+      "query": "(TITLE_ABS:(binding OR affinity)) AND TITLE_ABS:(peptide)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_003",
+      "query": "TITLE_ABS:(peptide) AND NOT TITLE_ABS:(review)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_004",
+      "query": "\"hydrogel peptide\" AND TITLE_ABS:(stability)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_005",
+      "query": "TITLE_ABS:(liposom* OR nanoparticle) AND NOT TITLE_ABS:(clinical)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_006",
+      "query": "((TITLE_ABS:(carrier)) OR (TITLE_ABS:(surface_coating))) AND TITLE_ABS:(peptide)",
+      "api": "europe_pmc",
+      "syntax_valid": true,
+      "error_reason": null
+    },
+    {
+      "id": "svr_syntax_007",
+      "query": "",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "empty_query"
+    },
+    {
+      "id": "svr_syntax_008",
+      "query": "TITLE_ABS:(antimicrobial peptide",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "unclosed_parenthesis"
+    },
+    {
+      "id": "svr_syntax_009",
+      "query": "TITLE_ABS:(antimicrobial AND)",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "missing_right_operand"
+    },
+    {
+      "id": "svr_syntax_010",
+      "query": "\"unterminated peptide phrase",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "unterminated_quote"
+    },
+    {
+      "id": "svr_syntax_011",
+      "query": "TITLE_ABS:(peptide) OR",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "missing_right_operand"
+    },
+    {
+      "id": "svr_syntax_012",
+      "query": "AND TITLE_ABS:(peptide)",
+      "api": "europe_pmc",
+      "syntax_valid": false,
+      "error_reason": "missing_left_operand"
+    }
+  ]
+}

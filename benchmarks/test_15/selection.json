@@ -1,0 +1,27 @@
+{
+  "split": "test_15",
+  "status": "awaiting_curated_pmids",
+  "sealed": true,
+  "schema_version": "1.0.0",
+  "host_only": true,
+  "expected_paper_count": 15,
+  "papers": [],
+  "sealed_split_rules": [
+    "Do not populate this scaffold during method development or prompt tuning.",
+    "An authorized human curator must select and verify 15 real papers and their exact PubMed identifiers before unsealing.",
+    "Never insert fabricated, guessed, sequential, or otherwise placeholder PubMed IDs.",
+    "Keep this manifest and its future gold answers host-only and inaccessible to the agent under evaluation.",
+    "Unsealing requires a documented curation event, independent verification, synchronized gold answers, and a status change by the benchmark owner."
+  ],
+  "schema_when_unsealed": {
+    "split": "Literal test_15.",
+    "status": "Curation-state string; replace awaiting_curated_pmids only after human curation.",
+    "sealed": "Boolean seal flag; remains true while papers is empty.",
+    "papers": "Array of exactly 15 paper objects when curation is complete; empty while sealed.",
+    "papers[].paper_id": "Stable split-local identifier.",
+    "papers[].pmid": "Exact human-verified PubMed identifier represented as a string of digits; never a synthetic placeholder.",
+    "papers[].title": "Human-verified title matching the cited paper.",
+    "papers[].doi": "Optional normalized DOI verified against the same paper.",
+    "papers[].expected_record_ids": "Identifiers linking to host-only gold_standard.json records."
+  }
+}

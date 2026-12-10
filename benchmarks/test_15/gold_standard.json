@@ -1,0 +1,39 @@
+{
+  "split": "test_15",
+  "status": "awaiting_human_curation",
+  "sealed": true,
+  "schema_version": "1.0.0",
+  "host_only": true,
+  "records": [],
+  "curation_notice": "Sealed empty scaffold. Populate only from the 15 human-curated papers authorized in selection.json; never add synthetic labels, guessed citations, or development answers to the sealed test split.",
+  "record_schema_when_unsealed": {
+    "required_fields": [
+      "paper_id",
+      "record_id",
+      "entity_name_raw",
+      "sequence_raw",
+      "sequence_normalized",
+      "modification_signature",
+      "assay_category",
+      "validation_method",
+      "metric_name",
+      "value_op",
+      "value_numeric",
+      "value_raw",
+      "metric_unit",
+      "metric_unit_canonical",
+      "value_canonical",
+      "target_substrate",
+      "condition_ph",
+      "condition_temperature_c",
+      "condition_buffer_or_medium",
+      "quote_snippet",
+      "components"
+    ],
+    "component_fields": [
+      "component_type",
+      "component_value"
+    ],
+    "field_contract": "Use general_peptide_atomic_v1 definitions and applicable contract extensions; preserve raw source values and exact evidence snippets."
+  }
+}

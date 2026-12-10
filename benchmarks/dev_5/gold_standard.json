@@ -1,0 +1,363 @@
+{
+  "split": "dev_5",
+  "synthetic": true,
+  "status": "synthetic_gold_for_offline_validation",
+  "schema_version": "1.0.0",
+  "host_only": true,
+  "catalog_id": "general_peptide_atomic_v1",
+  "preset_id": "general_peptide_v1",
+  "provenance_notice": "Every entity, quote, value, and paper reference below is fabricated solely for software validation. None is a real citation or biomedical result.",
+  "field_mapping": {
+    "records": "paper_entity_records plus papers through paper_id",
+    "components": "entity_components; component_type is the SQL key column and component_value retains the source-faithful value",
+    "metric_name": "Interchange/DDL name corresponding to menu_catalog metric_type",
+    "value_numeric": "Interchange/DDL numeric value corresponding to menu_catalog metric_value",
+    "value_op": "Uses menu interchange tokens eq, lt, le, gt, ge, or approx; compilation may normalize these for SQL storage"
+  },
+  "records": [
+    {
+      "paper_id": "dev-synth-paper-01",
+      "record_id": "dev-synth-rec-001",
+      "entity_name_raw": "Synthetic peptide Alpha-01",
+      "sequence_raw": "KLLKLLKKLLK",
+      "sequence_normalized": "KLLKLLKKLLK",
+      "modification_signature": "unmodified",
+      "assay_category": "activity",
+      "validation_method": "broth_microdilution",
+      "metric_name": "minimum_inhibitory_concentration",
+      "value_op": "eq",
+      "value_numeric": 16.0,
+      "value_raw": "16 ug/mL",
+      "metric_unit": "ug/mL",
+      "metric_unit_canonical": "ug/mL",
+      "value_canonical": 16.0,
+      "target_substrate": "Synthetic bacterial panel A",
+      "condition_ph": 7.2,
+      "condition_temperature_c": 37.0,
+      "condition_buffer_or_medium": "Synthetic assay medium A",
+      "quote_snippet": "SYNTHETIC FIXTURE: Alpha-01 had a minimum inhibitory concentration of 16 ug/mL in synthetic bacterial panel A at pH 7.2 and 37 C.",
+      "components": [
+        {
+          "component_type": "assay_category",
+          "component_value": "activity"
+        },
+        {
+          "component_type": "validation_method",
+          "component_value": "broth_microdilution"
+        },
+        {
+          "component_type": "target_substrate",
+          "component_value": "Synthetic bacterial panel A"
+        },
+        {
+          "component_type": "target_material_class",
+          "component_value": "biological_material"
+        },
+        {
+          "component_type": "condition_ph",
+          "component_value": 7.2
+        },
+        {
+          "component_type": "condition_temperature_c",
+          "component_value": 37.0
+        },
+        {
+          "component_type": "condition_buffer_or_medium",
+          "component_value": "Synthetic assay medium A"
+        },
+        {
+          "component_type": "evidence_level",
+          "component_value": "in_vitro"
+        },
+        {
+          "component_type": "delivery_mode",
+          "component_value": "solution"
+        },
+        {
+          "component_type": "modification_category",
+          "component_value": "unmodified"
+        },
+        {
+          "component_type": "control_type",
+          "component_value": "buffer"
+        }
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-02",
+      "record_id": "dev-synth-rec-002",
+      "entity_name_raw": "Synthetic peptide Binder-02",
+      "sequence_raw": "Ac-WYGDWQWIR",
+      "sequence_normalized": "WYGDWQWIR",
+      "modification_signature": "acetylation",
+      "assay_category": "binding",
+      "validation_method": "surface_plasmon_resonance",
+      "metric_name": "dissociation_constant",
+      "value_op": "approx",
+      "value_numeric": 120.0,
+      "value_raw": "approximately 120 nM",
+      "metric_unit": "nM",
+      "metric_unit_canonical": "nM",
+      "value_canonical": 120.0,
+      "target_substrate": "Synthetic receptor construct B",
+      "condition_ph": 7.4,
+      "condition_temperature_c": 25.0,
+      "condition_buffer_or_medium": "Synthetic binding buffer B",
+      "quote_snippet": "SYNTHETIC FIXTURE: Acetylated Binder-02 showed an approximately 120 nM dissociation constant for synthetic receptor construct B at pH 7.4 and 25 C.",
+      "components": [
+        {
+          "component_type": "assay_category",
+          "component_value": "binding"
+        },
+        {
+          "component_type": "validation_method",
+          "component_value": "surface_plasmon_resonance"
+        },
+        {
+          "component_type": "target_substrate",
+          "component_value": "Synthetic receptor construct B"
+        },
+        {
+          "component_type": "target_material_class",
+          "component_value": "protein"
+        },
+        {
+          "component_type": "condition_ph",
+          "component_value": 7.4
+        },
+        {
+          "component_type": "condition_temperature_c",
+          "component_value": 25.0
+        },
+        {
+          "component_type": "condition_buffer_or_medium",
+          "component_value": "Synthetic binding buffer B"
+        },
+        {
+          "component_type": "evidence_level",
+          "component_value": "in_vitro"
+        },
+        {
+          "component_type": "delivery_mode",
+          "component_value": "solution"
+        },
+        {
+          "component_type": "modification_category",
+          "component_value": "terminal"
+        },
+        {
+          "component_type": "control_type",
+          "component_value": "unrelated_peptide"
+        }
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-03",
+      "record_id": "dev-synth-rec-003",
+      "entity_name_raw": "Synthetic peptide Stable-03",
+      "sequence_raw": "GGACDEFGHIK",
+      "sequence_normalized": "GGACDEFGHIK",
+      "modification_signature": "unmodified",
+      "assay_category": "stability",
+      "validation_method": "chromatographic_half_life_assay",
+      "metric_name": "half_life",
+      "value_op": "eq",
+      "value_numeric": 4.5,
+      "value_raw": "4.5 h",
+      "metric_unit": "h",
+      "metric_unit_canonical": "h",
+      "value_canonical": 4.5,
+      "target_substrate": "Synthetic protease mixture C",
+      "condition_ph": 7.0,
+      "condition_temperature_c": 37.0,
+      "condition_buffer_or_medium": "Synthetic stability medium C",
+      "quote_snippet": "SYNTHETIC FIXTURE: Stable-03 had a 4.5 h half-life in synthetic protease mixture C at pH 7.0 and 37 C.",
+      "components": [
+        {
+          "component_type": "assay_category",
+          "component_value": "stability"
+        },
+        {
+          "component_type": "validation_method",
+          "component_value": "chromatographic_half_life_assay"
+        },
+        {
+          "component_type": "target_substrate",
+          "component_value": "Synthetic protease mixture C"
+        },
+        {
+          "component_type": "target_material_class",
+          "component_value": "solution_component"
+        },
+        {
+          "component_type": "condition_ph",
+          "component_value": 7.0
+        },
+        {
+          "component_type": "condition_temperature_c",
+          "component_value": 37.0
+        },
+        {
+          "component_type": "condition_buffer_or_medium",
+          "component_value": "Synthetic stability medium C"
+        },
+        {
+          "component_type": "evidence_level",
+          "component_value": "in_vitro"
+        },
+        {
+          "component_type": "delivery_mode",
+          "component_value": "solution"
+        },
+        {
+          "component_type": "modification_category",
+          "component_value": "unmodified"
+        },
+        {
+          "component_type": "control_type",
+          "component_value": "time_zero"
+        }
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-04",
+      "record_id": "dev-synth-rec-004",
+      "entity_name_raw": "Synthetic peptide Safe-04",
+      "sequence_raw": "NNPQQSTNV",
+      "sequence_normalized": "NNPQQSTNV",
+      "modification_signature": "unmodified",
+      "assay_category": "activity",
+      "validation_method": "metabolic_viability_assay",
+      "metric_name": "cell_viability",
+      "value_op": "ge",
+      "value_numeric": 88.0,
+      "value_raw": "at least 88%",
+      "metric_unit": "%",
+      "metric_unit_canonical": "%",
+      "value_canonical": 88.0,
+      "target_substrate": "Synthetic cell model D",
+      "condition_ph": 7.4,
+      "condition_temperature_c": 37.0,
+      "condition_buffer_or_medium": "Synthetic culture medium D",
+      "quote_snippet": "SYNTHETIC FIXTURE: Cell viability was at least 88% after exposure to Safe-04 in synthetic cell model D at pH 7.4 and 37 C.",
+      "components": [
+        {
+          "component_type": "assay_category",
+          "component_value": "activity"
+        },
+        {
+          "component_type": "validation_method",
+          "component_value": "metabolic_viability_assay"
+        },
+        {
+          "component_type": "target_substrate",
+          "component_value": "Synthetic cell model D"
+        },
+        {
+          "component_type": "target_material_class",
+          "component_value": "cell"
+        },
+        {
+          "component_type": "condition_ph",
+          "component_value": 7.4
+        },
+        {
+          "component_type": "condition_temperature_c",
+          "component_value": 37.0
+        },
+        {
+          "component_type": "condition_buffer_or_medium",
+          "component_value": "Synthetic culture medium D"
+        },
+        {
+          "component_type": "evidence_level",
+          "component_value": "in_vitro"
+        },
+        {
+          "component_type": "delivery_mode",
+          "component_value": "solution"
+        },
+        {
+          "component_type": "modification_category",
+          "component_value": "unmodified"
+        },
+        {
+          "component_type": "control_type",
+          "component_value": "untreated"
+        }
+      ]
+    },
+    {
+      "paper_id": "dev-synth-paper-05",
+      "record_id": "dev-synth-rec-005",
+      "entity_name_raw": "Synthetic hydrogel peptide Carrier-05",
+      "sequence_raw": "RARADADARARADADA-NH2",
+      "sequence_normalized": "RARADADARARADADA",
+      "modification_signature": "amidation;carrier_bound",
+      "assay_category": "transport",
+      "validation_method": "cumulative_release_assay",
+      "metric_name": "cumulative_release",
+      "value_op": "eq",
+      "value_numeric": 64.0,
+      "value_raw": "64%",
+      "metric_unit": "%",
+      "metric_unit_canonical": "%",
+      "value_canonical": 64.0,
+      "target_substrate": "Synthetic hydrogel system E",
+      "condition_ph": 6.8,
+      "condition_temperature_c": 32.0,
+      "condition_buffer_or_medium": "Synthetic release medium E",
+      "quote_snippet": "SYNTHETIC FIXTURE: Amidated Carrier-05 in a synthetic hydrogel showed 64% cumulative release at pH 6.8 and 32 C.",
+      "components": [
+        {
+          "component_type": "assay_category",
+          "component_value": "transport"
+        },
+        {
+          "component_type": "validation_method",
+          "component_value": "cumulative_release_assay"
+        },
+        {
+          "component_type": "target_substrate",
+          "component_value": "Synthetic hydrogel system E"
+        },
+        {
+          "component_type": "target_material_class",
+          "component_value": "synthetic_material"
+        },
+        {
+          "component_type": "condition_ph",
+          "component_value": 6.8
+        },
+        {
+          "component_type": "condition_temperature_c",
+          "component_value": 32.0
+        },
+        {
+          "component_type": "condition_buffer_or_medium",
+          "component_value": "Synthetic release medium E"
+        },
+        {
+          "component_type": "evidence_level",
+          "component_value": "in_vitro"
+        },
+        {
+          "component_type": "delivery_mode",
+          "component_value": "scaffold_incorporated"
+        },
+        {
+          "component_type": "entity_carrier_type",
+          "component_value": "hydrogel"
+        },
+        {
+          "component_type": "modification_category",
+          "component_value": "multiple"
+        },
+        {
+          "component_type": "control_type",
+          "component_value": "empty_carrier"
+        }
+      ]
+    }
+  ]
+}

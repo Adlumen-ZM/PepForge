@@ -1,0 +1,411 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "PepForge Layer 3A U_query(f)",
+  "L": 50,
+  "host_only": true,
+  "synthetic": true,
+  "ddl_source": "skills/pepforge/scripts/db_compiler.py::build_ddl",
+  "notes": "Questions are benchmark prompts, not biological claims. entity_components.component_type is the DDL component key (the interchange concept sometimes called component_name); component_value stores its value. Metric and condition comparisons require matching canonical units and explicit handling of missing or nonnumeric values.",
+  "queries": [
+    {
+      "id": "q01",
+      "category": "filtering",
+      "question": "Find verified antimicrobial records with a canonical minimum inhibitory concentration no greater than 32 uM, including sequence, target, and exact evidence quote.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.sequence_normalized, r.value_op, r.value_canonical, r.metric_unit_canonical, target.component_value AS target_substrate, r.quote_snippet FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL AND r.value_canonical <= 32 ORDER BY r.value_canonical, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "metric_type", "value_op", "metric_value", "metric_unit", "target_substrate", "quote_snippet"]
+    },
+    {
+      "id": "q02",
+      "category": "filtering",
+      "question": "筛选使用表面等离子共振并报告纳摩尔级解离常数的已核验肽结合记录。",
+      "sql": "SELECT DISTINCT r.record_id, r.entity_name_raw, r.sequence_normalized, r.value_canonical, r.metric_unit_canonical, r.quote_snippet FROM paper_entity_records AS r JOIN entity_components AS method ON method.record_id = r.record_id AND method.component_type = 'validation_method' JOIN entity_components AS assay ON assay.record_id = r.record_id AND assay.component_type = 'assay_category' WHERE r.status = 'verified' AND assay.component_value = 'binding' AND method.component_normalized = 'surface_plasmon_resonance' AND r.metric_name = 'dissociation_constant' AND r.metric_unit_canonical = 'nM' AND r.value_canonical IS NOT NULL",
+      "success": true,
+      "target_catalog_fields": ["assay_category", "validation_method", "entity_name_raw", "sequence_normalized", "metric_type", "metric_value", "metric_unit", "quote_snippet"]
+    },
+    {
+      "id": "q03",
+      "category": "filtering",
+      "question": "Which stability measurements were collected at 37 degrees Celsius and pH 7.0 to 7.4 inclusive?",
+      "sql": "SELECT DISTINCT r.record_id, r.entity_name_raw, r.metric_name, r.value_raw, ph.component_value AS condition_ph, temp.component_value AS condition_temperature_c, r.quote_snippet FROM paper_entity_records AS r JOIN entity_components AS ph ON ph.record_id = r.record_id AND ph.component_type = 'condition_ph' JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' WHERE r.status = 'verified' AND r.metric_name = 'half_life' AND ph.not_reported = 0 AND temp.not_reported = 0 AND CAST(ph.component_value AS REAL) BETWEEN 7.0 AND 7.4 AND CAST(temp.component_value AS REAL) = 37.0",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "metric_type", "metric_value", "condition_ph", "condition_temperature_c", "quote_snippet"]
+    },
+    {
+      "id": "q04",
+      "category": "filtering",
+      "question": "List in-vitro assays of free solution-delivered peptides with an explicit normalized sequence.",
+      "sql": "SELECT DISTINCT r.record_id, r.entity_name_raw, r.sequence_normalized, r.metric_name, r.value_canonical, r.metric_unit_canonical FROM paper_entity_records AS r JOIN entity_components AS level ON level.record_id = r.record_id AND level.component_type = 'evidence_level' JOIN entity_components AS delivery ON delivery.record_id = r.record_id AND delivery.component_type = 'delivery_mode' WHERE r.status = 'verified' AND level.component_value = 'in_vitro' AND delivery.component_value = 'solution' AND r.sequence_normalized IS NOT NULL AND trim(r.sequence_normalized) <> ''",
+      "success": true,
+      "target_catalog_fields": ["evidence_level", "delivery_mode", "entity_name_raw", "sequence_normalized", "metric_type", "metric_value", "metric_unit"]
+    },
+    {
+      "id": "q05",
+      "category": "filtering",
+      "question": "Find verified unmodified linear candidate sequences of 8–30 residues containing both lysine and arginine.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.sequence_normalized, length(r.sequence_normalized) AS sequence_length, r.modification_signature FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.sequence_normalized NOT GLOB '*[^ACDEFGHIKLMNPQRSTVWY]*' AND length(r.sequence_normalized) BETWEEN 8 AND 30 AND r.sequence_normalized LIKE '%K%' AND r.sequence_normalized LIKE '%R%' AND (r.modification_signature IS NULL OR lower(r.modification_signature) IN ('', 'unmodified', 'none'))",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "sequence_length", "modification_category"]
+    },
+    {
+      "id": "q06",
+      "category": "filtering",
+      "question": "找出明确带有乙酰化、酰胺化、环化或偶联修饰签名的实体及其原始序列。",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.sequence_raw, r.sequence_normalized, r.modification_signature, r.quote_snippet FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.modification_signature IS NOT NULL AND (lower(r.modification_signature) LIKE '%acetylation%' OR lower(r.modification_signature) LIKE '%amidation%' OR lower(r.modification_signature) LIKE '%cyclization%' OR lower(r.modification_signature) LIKE '%conjugation%')",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_raw", "sequence_normalized", "modification_category", "modification_detail", "quote_snippet"]
+    },
+    {
+      "id": "q07",
+      "category": "filtering",
+      "question": "Identify verified records for which experimental pH is absent from the component representation or explicitly marked not reported.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.metric_name, r.value_raw, r.quote_snippet FROM paper_entity_records AS r WHERE r.status = 'verified' AND (NOT EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph') OR EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph' AND (c.not_reported = 1 OR lower(c.component_value) IN ('not_reported', 'not reported', 'nr'))))",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "metric_type", "metric_value", "condition_ph", "quote_snippet"]
+    },
+    {
+      "id": "q08",
+      "category": "filtering",
+      "question": "Return records with explicit absence of a carrier, distinguishing a reported none state from an unreported carrier field.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, carrier.component_value AS entity_carrier_type, r.quote_snippet FROM paper_entity_records AS r JOIN entity_components AS carrier ON carrier.record_id = r.record_id AND carrier.component_type = 'entity_carrier_type' WHERE r.status = 'verified' AND carrier.not_reported = 0 AND lower(carrier.component_value) = 'none'",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "entity_carrier_type", "quote_snippet"]
+    },
+    {
+      "id": "q09",
+      "category": "filtering",
+      "question": "Find verified records published since 2020 with a nonempty evidence quotation and a supporting evidence row.",
+      "sql": "SELECT DISTINCT r.record_id, p.paper_id, p.title, p.publication_year, r.entity_name_raw, r.quote_snippet FROM paper_entity_records AS r JOIN papers AS p ON p.paper_id = r.paper_id JOIN evidences AS e ON e.record_id = r.record_id AND e.quote_snippet IS NOT NULL AND trim(e.quote_snippet) <> '' WHERE r.status = 'verified' AND p.publication_year >= 2020 AND r.quote_snippet IS NOT NULL AND trim(r.quote_snippet) <> ''",
+      "success": true,
+      "target_catalog_fields": ["paper_id", "title", "publication_year", "entity_name_raw", "quote_snippet"]
+    },
+    {
+      "id": "q10",
+      "category": "filtering",
+      "question": "筛选同时具有 PMID 与 DOI 的论文中的已核验实体记录，以便开展引用追踪。",
+      "sql": "SELECT p.paper_id, p.pmid, p.doi, p.title, r.record_id, r.entity_name_raw FROM papers AS p JOIN paper_entity_records AS r ON r.paper_id = p.paper_id WHERE r.status = 'verified' AND length(p.pmid) > 0 AND p.pmid NOT GLOB '*[^0-9]*' AND p.doi IS NOT NULL AND trim(p.doi) <> '' ORDER BY p.pmid, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["paper_id", "pmid", "doi", "title", "entity_name_raw"]
+    },
+    {
+      "id": "q11",
+      "category": "filtering",
+      "question": "List peptide carriers that are liposomes or nanoparticles and use encapsulated delivery.",
+      "sql": "SELECT DISTINCT r.record_id, r.entity_name_raw, r.sequence_normalized, carrier.component_value AS entity_carrier_type, delivery.component_value AS delivery_mode, r.metric_name FROM paper_entity_records AS r JOIN entity_components AS carrier ON carrier.record_id = r.record_id AND carrier.component_type = 'entity_carrier_type' JOIN entity_components AS delivery ON delivery.record_id = r.record_id AND delivery.component_type = 'delivery_mode' WHERE r.status = 'verified' AND carrier.component_value IN ('liposome', 'nanoparticle') AND delivery.component_value = 'encapsulated'",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "entity_carrier_type", "delivery_mode", "metric_type"]
+    },
+    {
+      "id": "q12",
+      "category": "filtering",
+      "question": "Which verified records have at least two distinct supporting quotations?",
+      "sql": "SELECT r.record_id, r.entity_name_raw, COUNT(DISTINCT e.evidence_id) AS quotation_count, GROUP_CONCAT(DISTINCT e.quote_snippet) AS supporting_quotes FROM paper_entity_records AS r JOIN evidences AS e ON e.record_id = r.record_id AND e.quote_snippet IS NOT NULL AND trim(e.quote_snippet) <> '' WHERE r.status = 'verified' GROUP BY r.record_id, r.entity_name_raw HAVING COUNT(DISTINCT e.evidence_id) >= 2 ORDER BY quotation_count DESC, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "quote_snippet", "section_path"]
+    },
+    {
+      "id": "q13",
+      "category": "filtering",
+      "question": "Find quantitative records represented as ranges with valid numeric lower and upper bounds.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.metric_name, r.value_op, r.value_low, r.value_high, r.value_raw, r.metric_unit_canonical FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.value_op = 'range' AND r.value_low IS NOT NULL AND r.value_high IS NOT NULL AND r.value_low <= r.value_high ORDER BY r.metric_name, r.value_low, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "metric_type", "value_op", "metric_value", "metric_unit"]
+    },
+    {
+      "id": "q14",
+      "category": "filtering",
+      "question": "List canonical peptide/modification combinations independently observed in at least two papers and for at least two metrics.",
+      "sql": "SELECT sequence_normalized, modification_signature, paper_count, metric_count, record_count, metrics, units FROM canonical_peptide WHERE sequence_normalized IS NOT NULL AND trim(sequence_normalized) <> '' AND paper_count >= 2 AND metric_count >= 2 ORDER BY paper_count DESC, metric_count DESC, sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "modification_category", "paper_id", "metric_type"]
+    },
+    {
+      "id": "q15",
+      "category": "ranking",
+      "question": "Rank verified peptides by increasing canonical MIC in uM, putting exact and upper-bound values ahead of lower-bound-only observations.",
+      "sql": "SELECT r.entity_name_raw, r.sequence_normalized, r.value_op, r.value_canonical, r.metric_unit_canonical, r.record_id FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL AND r.value_op IN ('=', 'eq', '<', 'lt', '<=', 'le', 'approx', 'range') ORDER BY r.value_canonical ASC, CASE WHEN r.value_op IN ('<', 'lt', '<=', 'le') THEN 0 ELSE 1 END, r.sequence_normalized, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "metric_type", "value_op", "metric_value", "metric_unit"]
+    },
+    {
+      "id": "q16",
+      "category": "ranking",
+      "question": "按解离常数从强结合到弱结合排序，仅比较相同 nM 规范单位的记录。",
+      "sql": "SELECT r.entity_name_raw, r.sequence_normalized, r.value_canonical AS dissociation_constant_nm, r.value_op, target.component_value AS target_substrate FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'dissociation_constant' AND r.metric_unit_canonical = 'nM' AND r.value_canonical IS NOT NULL ORDER BY r.value_canonical ASC, target.component_value, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "metric_type", "metric_value", "metric_unit", "value_op", "target_substrate"]
+    },
+    {
+      "id": "q17",
+      "category": "ranking",
+      "question": "Rank peptide half-life measurements at 37 degrees Celsius from longest to shortest.",
+      "sql": "SELECT r.entity_name_raw, r.sequence_normalized, r.value_canonical AS half_life_h, temp.component_value AS condition_temperature_c, r.record_id FROM paper_entity_records AS r JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' WHERE r.status = 'verified' AND r.metric_name = 'half_life' AND r.metric_unit_canonical = 'h' AND r.value_canonical IS NOT NULL AND temp.not_reported = 0 AND CAST(temp.component_value AS REAL) = 37.0 ORDER BY r.value_canonical DESC, r.sequence_normalized, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "metric_type", "metric_value", "metric_unit", "condition_temperature_c"]
+    },
+    {
+      "id": "q18",
+      "category": "ranking",
+      "question": "Within each target substrate, assign a dense rank to peptides by ascending MIC while retaining target and citation identifiers.",
+      "sql": "SELECT target.component_value AS target_substrate, r.entity_name_raw, r.sequence_normalized, r.value_canonical, r.paper_id, DENSE_RANK() OVER (PARTITION BY target.component_value ORDER BY r.value_canonical ASC) AS mic_rank_within_target FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL ORDER BY target.component_value, mic_rank_within_target, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["target_substrate", "entity_name_raw", "sequence_normalized", "metric_type", "metric_value", "metric_unit", "paper_id"]
+    },
+    {
+      "id": "q19",
+      "category": "ranking",
+      "question": "Rank canonical peptides by independent-paper coverage and then by breadth of measured endpoints.",
+      "sql": "SELECT sequence_normalized, modification_signature, paper_count, metric_count, record_count FROM canonical_peptide WHERE paper_count > 0 ORDER BY paper_count DESC, metric_count DESC, record_count DESC, sequence_normalized, modification_signature",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "modification_category", "paper_id", "metric_type"]
+    },
+    {
+      "id": "q20",
+      "category": "ranking",
+      "question": "对至少有两条已核验记录的序列按平均复核分数和证据得分排序。",
+      "sql": "SELECT r.sequence_normalized, COUNT(*) AS verified_records, AVG(r.s_rev) AS mean_s_rev, AVG(r.c_cite) AS mean_citation_score FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.sequence_normalized IS NOT NULL AND r.s_rev IS NOT NULL GROUP BY r.sequence_normalized HAVING COUNT(*) >= 2 ORDER BY mean_s_rev DESC, mean_citation_score DESC, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "quote_snippet", "trace_status"]
+    },
+    {
+      "id": "q21",
+      "category": "ranking",
+      "question": "Rank canonical peptide measurements by relative spread, calculated as (maximum minus minimum) divided by mean canonical value.",
+      "sql": "SELECT sequence_normalized, modification_signature, metric_count, min_value_canonical, max_value_canonical, mean_value_canonical, (max_value_canonical - min_value_canonical) / NULLIF(abs(mean_value_canonical), 0) AS relative_spread FROM canonical_peptide WHERE min_value_canonical IS NOT NULL AND max_value_canonical IS NOT NULL AND mean_value_canonical IS NOT NULL AND mean_value_canonical <> 0 AND metric_count >= 1 ORDER BY relative_spread DESC, sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "modification_category", "metric_type", "metric_value"]
+    },
+    {
+      "id": "q22",
+      "category": "ranking",
+      "question": "Order quantitative observations by proximity of reported pH to physiological pH 7.4, excluding missing pH states.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.metric_name, ph.component_value AS condition_ph, r.value_canonical, abs(CAST(ph.component_value AS REAL) - 7.4) AS ph_distance FROM paper_entity_records AS r JOIN entity_components AS ph ON ph.record_id = r.record_id AND ph.component_type = 'condition_ph' WHERE r.status = 'verified' AND ph.not_reported = 0 AND ph.component_value IS NOT NULL AND trim(ph.component_value) <> '' AND r.value_canonical IS NOT NULL ORDER BY ph_distance ASC, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "metric_type", "condition_ph", "metric_value"]
+    },
+    {
+      "id": "q23",
+      "category": "ranking",
+      "question": "Rank binding records from highest to lowest experimental temperature, then by dissociation constant.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.sequence_normalized, CAST(temp.component_value AS REAL) AS condition_temperature_c, r.value_canonical FROM paper_entity_records AS r JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' JOIN entity_components AS assay ON assay.record_id = r.record_id AND assay.component_type = 'assay_category' WHERE r.status = 'verified' AND assay.component_value = 'binding' AND r.metric_name = 'dissociation_constant' AND r.metric_unit_canonical = 'nM' AND temp.not_reported = 0 AND temp.component_value IS NOT NULL ORDER BY condition_temperature_c DESC, r.value_canonical ASC, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "sequence_normalized", "assay_category", "metric_type", "metric_value", "metric_unit", "condition_temperature_c"]
+    },
+    {
+      "id": "q24",
+      "category": "ranking",
+      "question": "Rank modification signatures by the number of distinct normalized sequences and independent papers in which they occur.",
+      "sql": "SELECT r.modification_signature, COUNT(DISTINCT r.sequence_normalized) AS sequence_count, COUNT(DISTINCT r.paper_id) AS paper_count, COUNT(*) AS record_count FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.modification_signature IS NOT NULL AND trim(r.modification_signature) <> '' GROUP BY r.modification_signature ORDER BY sequence_count DESC, paper_count DESC, r.modification_signature",
+      "success": true,
+      "target_catalog_fields": ["modification_category", "modification_detail", "sequence_normalized", "paper_id"]
+    },
+    {
+      "id": "q25",
+      "category": "ranking",
+      "question": "列出最新发表的序列证据，先按出版年份、再按论文标识和记录标识排序。",
+      "sql": "SELECT p.publication_year, p.paper_id, p.title, r.record_id, r.entity_name_raw, r.sequence_normalized, r.metric_name FROM papers AS p JOIN paper_entity_records AS r ON r.paper_id = p.paper_id WHERE r.status = 'verified' AND p.publication_year IS NOT NULL ORDER BY p.publication_year DESC, p.paper_id, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["publication_year", "paper_id", "title", "entity_name_raw", "sequence_normalized", "metric_type"]
+    },
+    {
+      "id": "q26",
+      "category": "ranking",
+      "question": "Rank verified records by evidence-review quality, using S-Rev, citation support, component completeness, and quote similarity in that order.",
+      "sql": "SELECT r.record_id, r.entity_name_raw, r.s_rev, r.c_cite, r.c_comp, r.quote_similarity, r.quote_snippet FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.s_rev IS NOT NULL ORDER BY r.s_rev DESC, r.c_cite DESC, r.c_comp DESC, r.quote_similarity DESC, r.record_id",
+      "success": true,
+      "target_catalog_fields": ["entity_name_raw", "quote_snippet", "trace_status", "target_substrate", "condition_ph"]
+    },
+    {
+      "id": "q27",
+      "category": "aggregation",
+      "question": "Count distinct verified records and distinct peptide sequences by metric name and canonical unit.",
+      "sql": "SELECT r.metric_name, r.metric_unit_canonical, COUNT(*) AS verified_records, COUNT(DISTINCT r.sequence_normalized) AS distinct_sequences, COUNT(DISTINCT r.paper_id) AS distinct_papers FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.metric_name IS NOT NULL GROUP BY r.metric_name, r.metric_unit_canonical ORDER BY r.metric_name, r.metric_unit_canonical",
+      "success": true,
+      "target_catalog_fields": ["metric_type", "metric_unit", "sequence_normalized", "paper_id"]
+    },
+    {
+      "id": "q28",
+      "category": "aggregation",
+      "question": "计算每个靶标底物的 uM 规范 MIC 均值、最小值、最大值与独立肽数量。",
+      "sql": "SELECT target.component_value AS target_substrate, COUNT(*) AS observations, COUNT(DISTINCT r.sequence_normalized) AS peptide_count, AVG(r.value_canonical) AS mean_mic_um, MIN(r.value_canonical) AS min_mic_um, MAX(r.value_canonical) AS max_mic_um FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL GROUP BY target.component_value ORDER BY target.component_value",
+      "success": true,
+      "target_catalog_fields": ["target_substrate", "metric_type", "metric_value", "metric_unit", "sequence_normalized"]
+    },
+    {
+      "id": "q29",
+      "category": "aggregation",
+      "question": "Summarize dissociation constants in nM for each binding target, including record and paper counts.",
+      "sql": "SELECT target.component_value AS target_substrate, COUNT(*) AS record_count, COUNT(DISTINCT r.paper_id) AS paper_count, AVG(r.value_canonical) AS mean_kd_nm, MIN(r.value_canonical) AS best_kd_nm, MAX(r.value_canonical) AS weakest_kd_nm FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'dissociation_constant' AND r.metric_unit_canonical = 'nM' AND r.value_canonical IS NOT NULL GROUP BY target.component_value ORDER BY target.component_value",
+      "success": true,
+      "target_catalog_fields": ["target_substrate", "assay_category", "metric_type", "metric_value", "metric_unit", "paper_id"]
+    },
+    {
+      "id": "q30",
+      "category": "aggregation",
+      "question": "Aggregate publication and peptide diversity by publication year.",
+      "sql": "SELECT p.publication_year, COUNT(DISTINCT p.paper_id) AS paper_count, COUNT(DISTINCT r.sequence_normalized) AS peptide_count, COUNT(r.record_id) AS verified_record_count FROM papers AS p LEFT JOIN paper_entity_records AS r ON r.paper_id = p.paper_id AND r.status = 'verified' WHERE p.publication_year IS NOT NULL GROUP BY p.publication_year ORDER BY p.publication_year",
+      "success": true,
+      "target_catalog_fields": ["publication_year", "paper_id", "sequence_normalized"]
+    },
+    {
+      "id": "q31",
+      "category": "aggregation",
+      "question": "按 assay_category 汇总记录数、不同序列数及论文数。",
+      "sql": "SELECT assay.component_value AS assay_category, COUNT(DISTINCT r.record_id) AS record_count, COUNT(DISTINCT r.sequence_normalized) AS sequence_count, COUNT(DISTINCT r.paper_id) AS paper_count FROM entity_components AS assay JOIN paper_entity_records AS r ON r.record_id = assay.record_id WHERE assay.component_type = 'assay_category' AND r.status = 'verified' GROUP BY assay.component_value ORDER BY record_count DESC, assay_category",
+      "success": true,
+      "target_catalog_fields": ["assay_category", "sequence_normalized", "paper_id"]
+    },
+    {
+      "id": "q32",
+      "category": "aggregation",
+      "question": "Count distinct verified records and endpoints supported by each normalized validation method.",
+      "sql": "SELECT method.component_value AS validation_method, COUNT(DISTINCT r.record_id) AS record_count, COUNT(DISTINCT r.metric_name) AS endpoint_count, COUNT(DISTINCT r.paper_id) AS paper_count FROM entity_components AS method JOIN paper_entity_records AS r ON r.record_id = method.record_id WHERE method.component_type = 'validation_method' AND method.not_reported = 0 AND method.component_value IS NOT NULL AND r.status = 'verified' GROUP BY method.component_value ORDER BY record_count DESC, validation_method",
+      "success": true,
+      "target_catalog_fields": ["validation_method", "metric_type", "paper_id"]
+    },
+    {
+      "id": "q33",
+      "category": "aggregation",
+      "question": "What fraction of verified quantitative records has pH explicitly marked not reported or has no pH component?",
+      "sql": "SELECT COUNT(*) AS quantitative_records, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph') THEN 1 WHEN EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph' AND (c.not_reported = 1 OR lower(c.component_value) IN ('not_reported', 'not reported', 'nr'))) THEN 1 ELSE 0 END) AS missing_ph_records, 1.0 * SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph') THEN 1 WHEN EXISTS (SELECT 1 FROM entity_components AS c WHERE c.record_id = r.record_id AND c.component_type = 'condition_ph' AND (c.not_reported = 1 OR lower(c.component_value) IN ('not_reported', 'not reported', 'nr'))) THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS missing_ph_fraction FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.value_canonical IS NOT NULL",
+      "success": true,
+      "target_catalog_fields": ["condition_ph", "metric_value", "trace_status"]
+    },
+    {
+      "id": "q34",
+      "category": "aggregation",
+      "question": "Measure per-record core-condition completeness using filled, non-missing entity_components entries.",
+      "sql": "WITH completeness AS (SELECT r.record_id, COUNT(DISTINCT CASE WHEN c.is_core_condition = 1 AND c.not_reported = 0 AND c.component_value IS NOT NULL AND trim(c.component_value) <> '' THEN c.component_type END) AS filled_core_fields FROM paper_entity_records AS r LEFT JOIN entity_components AS c ON c.record_id = r.record_id WHERE r.status = 'verified' GROUP BY r.record_id) SELECT COUNT(*) AS records, AVG(filled_core_fields) AS mean_filled_core_fields, MIN(filled_core_fields) AS minimum_filled_core_fields, MAX(filled_core_fields) AS maximum_filled_core_fields FROM completeness",
+      "success": true,
+      "target_catalog_fields": ["target_substrate", "delivery_mode", "condition_ph", "condition_temperature_c", "condition_buffer_or_medium", "control_type"]
+    },
+    {
+      "id": "q35",
+      "category": "aggregation",
+      "question": "按指标及规范单位汇总原始单位多样性，检查单位归一化覆盖情况。",
+      "sql": "SELECT r.metric_name, r.metric_unit_canonical, COUNT(DISTINCT r.metric_unit) AS raw_unit_count, GROUP_CONCAT(DISTINCT r.metric_unit) AS raw_units, COUNT(*) AS record_count FROM paper_entity_records AS r WHERE r.status = 'verified' AND r.value_numeric IS NOT NULL AND r.metric_name IS NOT NULL GROUP BY r.metric_name, r.metric_unit_canonical ORDER BY raw_unit_count DESC, r.metric_name",
+      "success": true,
+      "target_catalog_fields": ["metric_type", "metric_unit", "metric_value"]
+    },
+    {
+      "id": "q36",
+      "category": "aggregation",
+      "question": "Find canonical sequences supported by multiple papers and summarize how many evidence metrics they span.",
+      "sql": "SELECT cp.sequence_normalized, COUNT(*) AS modification_combinations, SUM(cp.record_count) AS total_verified_records, MAX(cp.paper_count) AS maximum_papers_for_one_signature, SUM(cp.metric_count) AS summed_signature_metric_counts FROM canonical_peptide AS cp WHERE cp.sequence_normalized IS NOT NULL GROUP BY cp.sequence_normalized HAVING MAX(cp.paper_count) >= 2 ORDER BY maximum_papers_for_one_signature DESC, total_verified_records DESC, cp.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "modification_category", "paper_id", "metric_type"]
+    },
+    {
+      "id": "q37",
+      "category": "aggregation",
+      "question": "For each assay category, calculate the fraction of distinct records explicitly labeled in vitro.",
+      "sql": "SELECT assay.component_value AS assay_category, COUNT(DISTINCT r.record_id) AS record_count, COUNT(DISTINCT CASE WHEN level.component_value = 'in_vitro' THEN r.record_id END) AS in_vitro_records, 1.0 * COUNT(DISTINCT CASE WHEN level.component_value = 'in_vitro' THEN r.record_id END) / NULLIF(COUNT(DISTINCT r.record_id), 0) AS in_vitro_fraction FROM paper_entity_records AS r JOIN entity_components AS assay ON assay.record_id = r.record_id AND assay.component_type = 'assay_category' LEFT JOIN entity_components AS level ON level.record_id = r.record_id AND level.component_type = 'evidence_level' WHERE r.status = 'verified' GROUP BY assay.component_value ORDER BY assay_category",
+      "success": true,
+      "target_catalog_fields": ["assay_category", "evidence_level"]
+    },
+    {
+      "id": "q38",
+      "category": "aggregation",
+      "question": "Summarize numeric observations by reported temperature band: below 25 C, 25–36.9 C, 37 C, and above 37 C.",
+      "sql": "SELECT CASE WHEN CAST(temp.component_value AS REAL) < 25.0 THEN 'below_25_c' WHEN CAST(temp.component_value AS REAL) < 37.0 THEN '25_to_below_37_c' WHEN CAST(temp.component_value AS REAL) = 37.0 THEN '37_c' ELSE 'above_37_c' END AS temperature_band, COUNT(DISTINCT r.record_id) AS record_count, COUNT(DISTINCT r.sequence_normalized) AS sequence_count, AVG(temp.component_value + 0.0) AS mean_temperature_c FROM paper_entity_records AS r JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' WHERE r.status = 'verified' AND r.value_canonical IS NOT NULL AND temp.not_reported = 0 AND temp.component_value IS NOT NULL GROUP BY temperature_band ORDER BY mean_temperature_c",
+      "success": true,
+      "target_catalog_fields": ["condition_temperature_c", "metric_value", "sequence_normalized"]
+    },
+    {
+      "id": "q39",
+      "category": "cross_condition_comparison",
+      "question": "For each peptide and MIC target, compare mean canonical activity below pH 7 with activity at pH 7 or above.",
+      "sql": "SELECT r.sequence_normalized, target.component_value AS target_substrate, AVG(CASE WHEN CAST(ph.component_value AS REAL) < 7.0 THEN r.value_canonical END) AS mean_mic_below_ph7, AVG(CASE WHEN CAST(ph.component_value AS REAL) >= 7.0 THEN r.value_canonical END) AS mean_mic_at_or_above_ph7, COUNT(DISTINCT CASE WHEN CAST(ph.component_value AS REAL) < 7.0 THEN r.record_id END) AS acidic_records, COUNT(DISTINCT CASE WHEN CAST(ph.component_value AS REAL) >= 7.0 THEN r.record_id END) AS neutral_or_basic_records FROM paper_entity_records AS r JOIN entity_components AS ph ON ph.record_id = r.record_id AND ph.component_type = 'condition_ph' JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL AND ph.not_reported = 0 GROUP BY r.sequence_normalized, target.component_value HAVING acidic_records > 0 AND neutral_or_basic_records > 0 ORDER BY r.sequence_normalized, target_substrate",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "target_substrate", "metric_type", "metric_value", "metric_unit", "condition_ph"]
+    },
+    {
+      "id": "q40",
+      "category": "cross_condition_comparison",
+      "question": "比较同一序列在 25°C 与 37°C 下的平均半衰期及其差值。",
+      "sql": "SELECT r.sequence_normalized, AVG(CASE WHEN CAST(temp.component_value AS REAL) = 25.0 THEN r.value_canonical END) AS mean_half_life_25c_h, AVG(CASE WHEN CAST(temp.component_value AS REAL) = 37.0 THEN r.value_canonical END) AS mean_half_life_37c_h, AVG(CASE WHEN CAST(temp.component_value AS REAL) = 37.0 THEN r.value_canonical END) - AVG(CASE WHEN CAST(temp.component_value AS REAL) = 25.0 THEN r.value_canonical END) AS half_life_change_h FROM paper_entity_records AS r JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' WHERE r.status = 'verified' AND r.metric_name = 'half_life' AND r.metric_unit_canonical = 'h' AND r.value_canonical IS NOT NULL AND temp.not_reported = 0 GROUP BY r.sequence_normalized HAVING COUNT(CASE WHEN CAST(temp.component_value AS REAL) = 25.0 THEN 1 END) > 0 AND COUNT(CASE WHEN CAST(temp.component_value AS REAL) = 37.0 THEN 1 END) > 0 ORDER BY r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_value", "metric_unit", "condition_temperature_c"]
+    },
+    {
+      "id": "q41",
+      "category": "cross_condition_comparison",
+      "question": "Pair same-sequence measurements made in different buffers and expose both media, methods, values, and quotations for comparability review.",
+      "sql": "SELECT r1.sequence_normalized, r1.metric_name, r1.metric_unit_canonical, buffer1.component_value AS buffer_a, buffer2.component_value AS buffer_b, r1.value_canonical AS value_a, r2.value_canonical AS value_b, r1.record_id AS record_a, r2.record_id AS record_b, r1.quote_snippet AS quote_a, r2.quote_snippet AS quote_b FROM paper_entity_records AS r1 JOIN paper_entity_records AS r2 ON r2.sequence_normalized = r1.sequence_normalized AND r2.metric_name = r1.metric_name AND r2.metric_unit_canonical = r1.metric_unit_canonical AND r2.record_id > r1.record_id JOIN entity_components AS buffer1 ON buffer1.record_id = r1.record_id AND buffer1.component_type = 'condition_buffer_or_medium' JOIN entity_components AS buffer2 ON buffer2.record_id = r2.record_id AND buffer2.component_type = 'condition_buffer_or_medium' WHERE r1.status = 'verified' AND r2.status = 'verified' AND buffer1.component_value < buffer2.component_value AND r1.value_canonical IS NOT NULL AND r2.value_canonical IS NOT NULL ORDER BY r1.sequence_normalized, r1.metric_name, buffer_a, buffer_b",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_unit", "condition_buffer_or_medium", "metric_value", "quote_snippet"]
+    },
+    {
+      "id": "q42",
+      "category": "cross_condition_comparison",
+      "question": "Compare mean binding values for solution delivery versus encapsulated delivery for the same sequence and target.",
+      "sql": "SELECT r.sequence_normalized, target.component_value AS target_substrate, AVG(CASE WHEN delivery.component_value = 'solution' THEN r.value_canonical END) AS mean_solution_kd_nm, AVG(CASE WHEN delivery.component_value = 'encapsulated' THEN r.value_canonical END) AS mean_encapsulated_kd_nm, COUNT(DISTINCT CASE WHEN delivery.component_value = 'solution' THEN r.record_id END) AS solution_records, COUNT(DISTINCT CASE WHEN delivery.component_value = 'encapsulated' THEN r.record_id END) AS encapsulated_records FROM paper_entity_records AS r JOIN entity_components AS delivery ON delivery.record_id = r.record_id AND delivery.component_type = 'delivery_mode' JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'dissociation_constant' AND r.metric_unit_canonical = 'nM' AND r.value_canonical IS NOT NULL GROUP BY r.sequence_normalized, target.component_value HAVING solution_records > 0 AND encapsulated_records > 0 ORDER BY r.sequence_normalized, target_substrate",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "target_substrate", "delivery_mode", "assay_category", "metric_type", "metric_value", "metric_unit"]
+    },
+    {
+      "id": "q43",
+      "category": "cross_condition_comparison",
+      "question": "比较相同序列和相同终点在不同载体类型下的测量值，并排除未报告载体。",
+      "sql": "SELECT r1.sequence_normalized, r1.metric_name, r1.metric_unit_canonical, carrier1.component_value AS carrier_a, carrier2.component_value AS carrier_b, AVG(r1.value_canonical) AS mean_value_carrier_a, AVG(r2.value_canonical) AS mean_value_carrier_b, COUNT(DISTINCT r1.paper_id) AS papers_a, COUNT(DISTINCT r2.paper_id) AS papers_b FROM paper_entity_records AS r1 JOIN paper_entity_records AS r2 ON r2.sequence_normalized = r1.sequence_normalized AND r2.metric_name = r1.metric_name AND r2.metric_unit_canonical = r1.metric_unit_canonical JOIN entity_components AS carrier1 ON carrier1.record_id = r1.record_id AND carrier1.component_type = 'entity_carrier_type' JOIN entity_components AS carrier2 ON carrier2.record_id = r2.record_id AND carrier2.component_type = 'entity_carrier_type' WHERE r1.status = 'verified' AND r2.status = 'verified' AND carrier1.not_reported = 0 AND carrier2.not_reported = 0 AND carrier1.component_value < carrier2.component_value GROUP BY r1.sequence_normalized, r1.metric_name, r1.metric_unit_canonical, carrier1.component_value, carrier2.component_value ORDER BY r1.sequence_normalized, r1.metric_name, carrier_a, carrier_b",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_unit", "entity_carrier_type", "metric_value", "paper_id"]
+    },
+    {
+      "id": "q44",
+      "category": "cross_condition_comparison",
+      "question": "For the same normalized sequence, compare mean uM MIC against E. coli and S. aureus only when both target conditions are present.",
+      "sql": "SELECT r.sequence_normalized, AVG(CASE WHEN lower(target.component_value) IN ('e. coli', 'escherichia coli') THEN r.value_canonical END) AS mean_ecoli_mic_um, AVG(CASE WHEN lower(target.component_value) IN ('s. aureus', 'staphylococcus aureus') THEN r.value_canonical END) AS mean_saureus_mic_um, COUNT(DISTINCT CASE WHEN lower(target.component_value) IN ('e. coli', 'escherichia coli') THEN r.record_id END) AS ecoli_records, COUNT(DISTINCT CASE WHEN lower(target.component_value) IN ('s. aureus', 'staphylococcus aureus') THEN r.record_id END) AS saureus_records FROM paper_entity_records AS r JOIN entity_components AS target ON target.record_id = r.record_id AND target.component_type = 'target_substrate' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL GROUP BY r.sequence_normalized HAVING ecoli_records > 0 AND saureus_records > 0 ORDER BY r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "target_substrate", "target_material_class", "metric_type", "metric_value", "metric_unit"]
+    },
+    {
+      "id": "q45",
+      "category": "cross_condition_comparison",
+      "question": "Calculate the acidic-to-neutral mean half-life ratio for each sequence using pH bins below 6 and between 7 and 7.4.",
+      "sql": "SELECT r.sequence_normalized, AVG(CASE WHEN CAST(ph.component_value AS REAL) < 6.0 THEN r.value_canonical END) AS mean_acidic_half_life_h, AVG(CASE WHEN CAST(ph.component_value AS REAL) BETWEEN 7.0 AND 7.4 THEN r.value_canonical END) AS mean_neutral_half_life_h, AVG(CASE WHEN CAST(ph.component_value AS REAL) < 6.0 THEN r.value_canonical END) / NULLIF(AVG(CASE WHEN CAST(ph.component_value AS REAL) BETWEEN 7.0 AND 7.4 THEN r.value_canonical END), 0) AS acidic_to_neutral_ratio FROM paper_entity_records AS r JOIN entity_components AS ph ON ph.record_id = r.record_id AND ph.component_type = 'condition_ph' WHERE r.status = 'verified' AND r.metric_name = 'half_life' AND r.metric_unit_canonical = 'h' AND ph.not_reported = 0 GROUP BY r.sequence_normalized HAVING mean_acidic_half_life_h IS NOT NULL AND mean_neutral_half_life_h > 0 ORDER BY acidic_to_neutral_ratio DESC, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_value", "metric_unit", "condition_ph"]
+    },
+    {
+      "id": "q46",
+      "category": "cross_condition_comparison",
+      "question": "检测不同论文对同一序列、同一指标和规范单位给出不同规范值的可复核分歧，并返回双方引文。",
+      "sql": "SELECT r1.sequence_normalized, r1.metric_name, r1.metric_unit_canonical, r1.paper_id AS paper_a, r2.paper_id AS paper_b, r1.value_canonical AS value_a, r2.value_canonical AS value_b, abs(r2.value_canonical - r1.value_canonical) AS absolute_difference, r1.quote_snippet AS quote_a, r2.quote_snippet AS quote_b FROM paper_entity_records AS r1 JOIN paper_entity_records AS r2 ON r2.sequence_normalized = r1.sequence_normalized AND r2.metric_name = r1.metric_name AND r2.metric_unit_canonical = r1.metric_unit_canonical AND r2.paper_id > r1.paper_id WHERE r1.status = 'verified' AND r2.status = 'verified' AND r1.value_canonical IS NOT NULL AND r2.value_canonical IS NOT NULL AND r1.value_canonical <> r2.value_canonical ORDER BY absolute_difference DESC, r1.sequence_normalized, paper_a, paper_b",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_unit", "paper_id", "metric_value", "quote_snippet"]
+    },
+    {
+      "id": "q47",
+      "category": "cross_condition_comparison",
+      "question": "Identify sequences with both binding and stability evidence and compare the number of papers supporting each assay condition.",
+      "sql": "SELECT r.sequence_normalized, COUNT(DISTINCT CASE WHEN binding.record_id IS NOT NULL THEN r.paper_id END) AS binding_papers, COUNT(DISTINCT CASE WHEN stability.record_id IS NOT NULL THEN r.paper_id END) AS stability_papers, COUNT(DISTINCT CASE WHEN binding.record_id IS NOT NULL THEN r.record_id END) AS binding_records, COUNT(DISTINCT CASE WHEN stability.record_id IS NOT NULL THEN r.record_id END) AS stability_records FROM paper_entity_records AS r LEFT JOIN entity_components AS binding ON binding.record_id = r.record_id AND binding.component_type = 'assay_category' AND binding.component_value = 'binding' LEFT JOIN entity_components AS stability ON stability.record_id = r.record_id AND stability.component_type = 'assay_category' AND stability.component_value = 'stability' WHERE r.status = 'verified' AND r.sequence_normalized IS NOT NULL GROUP BY r.sequence_normalized HAVING binding_records > 0 AND stability_records > 0 ORDER BY binding_papers DESC, stability_papers DESC, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "assay_category", "paper_id", "metric_type"]
+    },
+    {
+      "id": "q48",
+      "category": "cross_condition_comparison",
+      "question": "Compare mean endpoint values under untreated and known-active-comparator controls for identical sequence, metric, and canonical unit.",
+      "sql": "SELECT r.sequence_normalized, r.metric_name, r.metric_unit_canonical, AVG(CASE WHEN control.component_value = 'untreated' THEN r.value_canonical END) AS mean_untreated_value, AVG(CASE WHEN control.component_value = 'known_active_comparator' THEN r.value_canonical END) AS mean_active_comparator_value, COUNT(DISTINCT CASE WHEN control.component_value = 'untreated' THEN r.record_id END) AS untreated_records, COUNT(DISTINCT CASE WHEN control.component_value = 'known_active_comparator' THEN r.record_id END) AS active_comparator_records FROM paper_entity_records AS r JOIN entity_components AS control ON control.record_id = r.record_id AND control.component_type = 'control_type' WHERE r.status = 'verified' AND r.value_canonical IS NOT NULL GROUP BY r.sequence_normalized, r.metric_name, r.metric_unit_canonical HAVING untreated_records > 0 AND active_comparator_records > 0 ORDER BY r.sequence_normalized, r.metric_name",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_unit", "control_type", "metric_value"]
+    },
+    {
+      "id": "q49",
+      "category": "cross_condition_comparison",
+      "question": "比较同一肽在体外与动物体内证据中的记录数、论文数及规范终点范围。",
+      "sql": "SELECT r.sequence_normalized, r.metric_name, r.metric_unit_canonical, COUNT(DISTINCT CASE WHEN level.component_value = 'in_vitro' THEN r.record_id END) AS in_vitro_records, COUNT(DISTINCT CASE WHEN level.component_value = 'animal_in_vivo' THEN r.record_id END) AS animal_in_vivo_records, COUNT(DISTINCT CASE WHEN level.component_value = 'in_vitro' THEN r.paper_id END) AS in_vitro_papers, COUNT(DISTINCT CASE WHEN level.component_value = 'animal_in_vivo' THEN r.paper_id END) AS animal_in_vivo_papers, MIN(CASE WHEN level.component_value = 'in_vitro' THEN r.value_canonical END) AS in_vitro_min, MAX(CASE WHEN level.component_value = 'in_vitro' THEN r.value_canonical END) AS in_vitro_max, MIN(CASE WHEN level.component_value = 'animal_in_vivo' THEN r.value_canonical END) AS in_vivo_min, MAX(CASE WHEN level.component_value = 'animal_in_vivo' THEN r.value_canonical END) AS in_vivo_max FROM paper_entity_records AS r JOIN entity_components AS level ON level.record_id = r.record_id AND level.component_type = 'evidence_level' WHERE r.status = 'verified' GROUP BY r.sequence_normalized, r.metric_name, r.metric_unit_canonical HAVING in_vitro_records > 0 AND animal_in_vivo_records > 0 ORDER BY r.sequence_normalized, r.metric_name",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "metric_type", "metric_unit", "evidence_level", "paper_id", "metric_value"]
+    },
+    {
+      "id": "q50",
+      "category": "cross_condition_comparison",
+      "question": "Build a per-sequence condition matrix showing the pH range, temperature range, delivery modes, media, and citation breadth for verified MIC evidence.",
+      "sql": "SELECT r.sequence_normalized, MIN(CAST(ph.component_value AS REAL)) AS min_condition_ph, MAX(CAST(ph.component_value AS REAL)) AS max_condition_ph, MIN(CAST(temp.component_value AS REAL)) AS min_temperature_c, MAX(CAST(temp.component_value AS REAL)) AS max_temperature_c, GROUP_CONCAT(DISTINCT delivery.component_value) AS delivery_modes, GROUP_CONCAT(DISTINCT medium.component_value) AS buffers_or_media, COUNT(DISTINCT r.record_id) AS record_count, COUNT(DISTINCT r.paper_id) AS paper_count, MIN(r.value_canonical) AS minimum_mic_um, MAX(r.value_canonical) AS maximum_mic_um FROM paper_entity_records AS r JOIN entity_components AS ph ON ph.record_id = r.record_id AND ph.component_type = 'condition_ph' AND ph.not_reported = 0 JOIN entity_components AS temp ON temp.record_id = r.record_id AND temp.component_type = 'condition_temperature_c' AND temp.not_reported = 0 LEFT JOIN entity_components AS delivery ON delivery.record_id = r.record_id AND delivery.component_type = 'delivery_mode' LEFT JOIN entity_components AS medium ON medium.record_id = r.record_id AND medium.component_type = 'condition_buffer_or_medium' WHERE r.status = 'verified' AND r.metric_name = 'minimum_inhibitory_concentration' AND r.metric_unit_canonical = 'uM' AND r.value_canonical IS NOT NULL GROUP BY r.sequence_normalized HAVING MIN(CAST(ph.component_value AS REAL)) <> MAX(CAST(ph.component_value AS REAL)) OR MIN(CAST(temp.component_value AS REAL)) <> MAX(CAST(temp.component_value AS REAL)) OR COUNT(DISTINCT delivery.component_value) > 1 OR COUNT(DISTINCT medium.component_value) > 1 ORDER BY paper_count DESC, r.sequence_normalized",
+      "success": true,
+      "target_catalog_fields": ["sequence_normalized", "condition_ph", "condition_temperature_c", "delivery_mode", "condition_buffer_or_medium", "paper_id", "metric_type", "metric_value", "metric_unit"]
+    }
+  ]
+}
