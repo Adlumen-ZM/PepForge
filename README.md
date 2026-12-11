@@ -16,3 +16,7 @@ docker run --rm --memory=2g --cpus=2 \
   pepforge-runner:v0.1.0 \
   python -c "import claude_agent_sdk, fastmcp, fitz, pdfplumber, Bio; print('OK')"
 ```
+
+## License
+
+PepForge is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
